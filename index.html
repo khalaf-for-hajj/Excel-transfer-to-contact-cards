@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>بطاقات الاتصال — حملة الخلف</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --bg:#FBF7EF;
+    --paper:#FFFFFF;
+    --ink:#1C2620;
+    --ink-soft:#5B6560;
+    --line:#E4DDC9;
+    --primary:#134B3B;
+    --primary-ink:#EFF6F1;
+    --sand:#C39A56;
+    --sand-soft:#F1E6D0;
+    --clay:#A9552B;
+    --danger:#B23A2E;
+    --radius:14px;
+    --shadow: 0 1px 2px rgba(28,38,32,.06), 0 8px 24px rgba(28,38,32,.06);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#141915;
+      --paper:#1B211C;
+      --ink:#EFEAE0;
+      --ink-soft:#A7AFA8;
+      --line:#2C352E;
+      --primary:#3FA37F;
+      --primary-ink:#0C1512;
+      --sand:#D9B573;
+      --sand-soft:#26301F;
+      --clay:#D98259;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#141915;
+    --paper:#1B211C;
+    --ink:#EFEAE0;
+    --ink-soft:#A7AFA8;
+    --line:#2C352E;
+    --primary:#3FA37F;
+    --primary-ink:#0C1512;
+    --sand:#D9B573;
+    --sand-soft:#26301F;
+    --clay:#D98259;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Tajawal','Segoe UI',sans-serif;
+    line-height:1.6;
+    min-height:100vh;
+  }
+  .wrap{
+    max-width:760px;
+    margin:0 auto;
+    padding:28px 18px 80px;
+  }
+
+  header.top{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:16px;
+    margin-bottom:22px;
+    padding-bottom:18px;
+    border-bottom:2px solid var(--line);
+  }
+  .brand h1{
+    font-family:'Cairo',sans-serif;
+    font-weight:800;
+    font-size:1.5rem;
+    margin:0 0 4px;
+    color:var(--primary);
+  }
+  .brand p{
+    margin:0;
+    color:var(--ink-soft);
+    font-size:.92rem;
+  }
+  .seal{
+    width:52px;height:52px;border-radius:50%;
+    background:var(--primary);
+    color:var(--primary-ink);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Cairo',sans-serif;font-weight:800;font-size:1.3rem;
+    flex-shrink:0;
+    box-shadow:var(--shadow);
+  }
+
+  .card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:20px;
+    margin-bottom:18px;
+  }
+  .card h2{
+    font-family:'Cairo',sans-serif;
+    font-size:1.05rem;
+    font-weight:700;
+    margin:0 0 14px;
+    color:var(--ink);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .card h2 .n{
+    background:var(--sand-soft);
+    color:var(--clay);
+    width:24px;height:24px;
+    border-radius:7px;
+    display:inline-flex;align-items:center;justify-content:center;
+    font-size:.85rem;font-weight:800;
+  }
+
+  label.field{
+    display:block;
+    font-size:.85rem;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  input[type=text]{
+    width:100%;
+    padding:11px 13px;
+    border-radius:10px;
+    border:1.5px solid var(--line);
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Tajawal',sans-serif;
+    font-size:.98rem;
+  }
+  input[type=text]:focus{outline:2px solid var(--primary);outline-offset:1px;}
+
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  @media (max-width:520px){.row2{grid-template-columns:1fr;}}
+
+  .drop{
+    border:2px dashed var(--line);
+    border-radius:12px;
+    padding:22px;
+    text-align:center;
+    cursor:pointer;
+    transition:border-color .15s, background .15s;
+    color:var(--ink-soft);
+  }
+  .drop:hover, .drop.drag{
+    border-color:var(--primary);
+    background:var(--sand-soft);
+  }
+  .drop strong{color:var(--primary);}
+  .drop input{display:none;}
+  .filename{
+    margin-top:10px;
+    font-size:.85rem;
+    color:var(--primary);
+    font-weight:700;
+  }
+
+  .summary{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:12px;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .summary .count{
+    font-family:'Cairo',sans-serif;
+    font-weight:700;
+    color:var(--ink);
+  }
+  .summary .count b{color:var(--primary);font-size:1.1rem;}
+  .linkbtn{
+    background:none;border:none;
+    color:var(--primary);
+    font-family:'Tajawal',sans-serif;
+    font-size:.85rem;
+    font-weight:700;
+    cursor:pointer;
+    padding:4px 2px;
+  }
+
+  ul.contacts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;}
+  ul.contacts li{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    background:var(--bg);
+  }
+  ul.contacts li.excluded{opacity:.45;}
+  ul.contacts input[type=checkbox]{
+    width:19px;height:19px;
+    accent-color:var(--primary);
+    flex-shrink:0;
+  }
+  .c-info{flex:1;min-width:0;}
+  .c-name{
+    font-weight:700;
+    font-size:.96rem;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .c-meta{
+    font-size:.8rem;
+    color:var(--ink-soft);
+    direction:ltr;
+    text-align:right;
+    display:flex;
+    gap:8px;
+    justify-content:flex-start;
+  }
+  .c-meta .note{
+    background:var(--sand-soft);
+    color:var(--clay);
+    padding:1px 7px;
+    border-radius:6px;
+    direction:rtl;
+  }
+  .addone{
+    text-decoration:none;
+    background:var(--sand-soft);
+    color:var(--primary);
+    border:1px solid var(--line);
+    font-size:.78rem;
+    font-weight:700;
+    padding:7px 10px;
+    border-radius:8px;
+    white-space:nowrap;
+    flex-shrink:0;
+  }
+  .addone:active{transform:scale(.97);}
+
+  .empty{
+    text-align:center;
+    color:var(--ink-soft);
+    padding:30px 10px;
+    font-size:.92rem;
+  }
+
+  .actions{display:flex;gap:10px;flex-wrap:wrap;}
+  button.primary{
+    flex:1;
+    min-width:200px;
+    background:var(--primary);
+    color:var(--primary-ink);
+    border:none;
+    border-radius:11px;
+    padding:14px 18px;
+    font-family:'Cairo',sans-serif;
+    font-weight:700;
+    font-size:1rem;
+    cursor:pointer;
+    box-shadow:var(--shadow);
+  }
+  button.primary:active{transform:translateY(1px);}
+  button.primary:disabled{opacity:.5;cursor:not-allowed;}
+  button.primary .sub{
+    display:block;
+    font-family:'Tajawal',sans-serif;
+    font-weight:400;
+    font-size:.76rem;
+    margin-top:2px;
+    opacity:.85;
+  }
+
+  .note-box{
+    font-size:.82rem;
+    color:var(--ink-soft);
+    background:var(--sand-soft);
+    border-radius:10px;
+    padding:10px 13px;
+    margin-top:14px;
+  }
+
+  .toast{
+    position:fixed;
+    bottom:22px;left:50%;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--ink);
+    color:var(--bg);
+    padding:11px 20px;
+    border-radius:999px;
+    font-size:.86rem;
+    font-weight:700;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .2s, transform .2s;
+    z-index:50;
+    white-space:nowrap;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  footer{
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:.78rem;
+    margin-top:24px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <h1>بطاقات الاتصال</h1>
+      <p>حوّل ملف إكسل لركاب الباص إلى جهات اتصال جاهزة للإضافة على الآيفون</p>
+    </div>
+    <div class="seal">خ</div>
+  </header>
+
+  <div class="card">
+    <h2><span class="n">١</span> بيانات المجموعة</h2>
+    <div class="row2">
+      <div>
+        <label class="field">اسم الحملة / الجهة</label>
+        <input type="text" id="orgName" value="حملة الخلف">
+      </div>
+      <div>
+        <label class="field">اسم الباص / المجموعة</label>
+        <input type="text" id="busName" value="باص 3 - الوطني">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">٢</span> ملف الإكسل</h2>
+    <div class="drop" id="dropZone">
+      <div>📄 اسحب ملف الإكسل هنا أو <strong>اضغط للاختيار</strong></div>
+      <div style="font-size:.78rem;margin-top:4px;">أعمدة الاسم ورقم الجوال يتم التعرف عليها تلقائياً</div>
+      <input type="file" id="fileInput" accept=".xlsx,.xls,.csv">
+      <div class="filename" id="fileNameLabel"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="summary">
+      <div class="count">عدد جهات الاتصال: <b id="countNum">0</b></div>
+      <button class="linkbtn" id="toggleAll">إلغاء تحديد الكل</button>
+    </div>
+    <ul class="contacts" id="contactsList"></ul>
+    <div class="empty" id="emptyState" style="display:none;">لا توجد بيانات بعد — ارفع ملف إكسل ليظهر هنا.</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">٣</span> التصدير إلى الآيفون</h2>
+    <div class="actions">
+      <button class="primary" id="exportAll">
+        تنزيل بطاقة واحدة تضم الكل
+        <span class="sub">ملف vcf واحد — عند فتحه يعرض "إضافة كل جهات الاتصال"</span>
+      </button>
+    </div>
+    <div class="note-box">
+      بعد التنزيل، افتح الملف من تطبيق <b>الملفات</b> أو من المرفق في البريد/واتساب — سيعرض الآيفون شاشة "إضافة جهات الاتصال" مباشرة. يمكنك أيضاً إضافة أي شخص منفرداً بالضغط على زر "إضافة" بجانب اسمه في القائمة أعلاه.
+    </div>
+  </div>
+
+  <footer>يعمل هذا التطبيق بالكامل داخل متصفحك — لا تُرفع أي بيانات إلى الإنترنت</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SAMPLE_DATA = [["rab 48", "الشيخ نايف علي عبدالله الجطيل (الشيوخ)", "569785590"], ["rab 49", "أمين حاجي العيد", "0564895400"], ["rab 51", "علي يونس الخلف (الكوادر)", "565537043"], ["rab 52", "محمد أيوب البراهيم", "0540684709"], ["rab 54", "ماجد محمد الصحيح", "0560862777"], ["rab 55", "فاضل ماجد الصحيح", "0561103148"], ["rab 56", "احمد عيسى احمد الخلف", "0578528320"], ["rab 57", "عبدالله عيسى الخلف", "0503925507"], ["rab 58", "حسن احمد الخلف", "0542157044"], ["rab 59", "عيسى إبراهيم بوخليف", "0569164834"], ["rab 60", "محمد احمد العاشور", "0530982960"], ["rab 61", "كاظم محمد العاشور", "0546691508"], ["rab 62", "حبيب احمد الصالح", "0569530146"], ["rab 63", "أحمد حبيب الصالح", "0542189166"]];
+
+let contacts = []; // {id, name, phone, note, include}
+
+function normalizePhone(raw){
+  if(raw===null || raw===undefined) return '';
+  let s = String(raw).trim();
+  s = s.replace(/[^\d+]/g,'');
+  if(s.startsWith('+966')) return s;
+  if(s.startsWith('00966')) return '+966'+s.slice(5);
+  if(s.startsWith('966')) return '+'+s;
+  if(s.startsWith('0') && s.length>=9) return '+966'+s.slice(1);
+  if(s.length===9 && s[0]==='5') return '+966'+s;
+  if(s.length>=8) return s.startsWith('+')?s:'+'+s;
+  return s;
+}
+
+function looksLikePhone(str){
+  const digits = String(str).replace(/[^\d]/g,'');
+  return digits.length>=8 && digits.length<=13;
+}
+function looksLikeName(str){
+  return /[A-Za-zء-ي]/.test(str) && !looksLikePhone(str);
+}
+
+function parseRows(rows){
+  const out = [];
+  let idc = 1;
+  for(const row of rows){
+    const cells = row.map(c=> (c===null||c===undefined)?'':String(c).trim()).filter(c=>c!=='');
+    if(cells.length===0) continue;
+    let phone = '', name = '', notes = [];
+    // find phone cell
+    const phoneIdx = cells.findIndex(looksLikePhone);
+    if(phoneIdx === -1){
+      // whole row has no phone -> likely header row, skip
+      continue;
+    }
+    phone = normalizePhone(cells[phoneIdx]);
+    // find name: longest cell containing letters, excluding the phone cell
+    let bestLen = -1;
+    cells.forEach((c,i)=>{
+      if(i===phoneIdx) return;
+      if(looksLikeName(c) && c.length>bestLen){ bestLen = c.length; name = c; }
+    });
+    cells.forEach((c,i)=>{
+      if(i===phoneIdx) return;
+      if(c===name) return;
+      notes.push(c);
+    });
+    if(!name) name = 'بدون اسم';
+    out.push({
+      id: idc++,
+      name,
+      phone,
+      note: notes.join(' — '),
+      include: true
+    });
+  }
+  return out;
+}
+
+function render(){
+  const list = document.getElementById('contactsList');
+  const empty = document.getElementById('emptyState');
+  list.innerHTML = '';
+  if(contacts.length===0){
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    contacts.forEach(c=>{
+      const li = document.createElement('li');
+      if(!c.include) li.classList.add('excluded');
+      li.innerHTML = `
+        <input type="checkbox" ${c.include?'checked':''} data-id="${c.id}" class="incl">
+        <div class="c-info">
+          <div class="c-name">${escapeHtml(c.name)}</div>
+          <div class="c-meta"><span>${escapeHtml(c.phone||'—')}</span>${c.note?`<span class="note">${escapeHtml(c.note)}</span>`:''}</div>
+        </div>
+        <a class="addone" data-id="${c.id}" href="#">إضافة</a>
+      `;
+      list.appendChild(li);
+    });
+  }
+  document.getElementById('countNum').textContent = contacts.filter(c=>c.include).length;
+
+  list.querySelectorAll('.incl').forEach(cb=>{
+    cb.addEventListener('change', e=>{
+      const id = Number(e.target.dataset.id);
+      const c = contacts.find(x=>x.id===id);
+      if(c){ c.include = e.target.checked; render(); }
+    });
+  });
+  list.querySelectorAll('.addone').forEach(a=>{
+    a.addEventListener('click', e=>{
+      e.preventDefault();
+      const id = Number(e.currentTarget.dataset.id);
+      const c = contacts.find(x=>x.id===id);
+      if(c) downloadSingle(c);
+    });
+  });
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function vcardEscape(s){
+  return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+}
+
+function buildVCard(c){
+  const org = document.getElementById('orgName').value.trim();
+  const bus = document.getElementById('busName').value.trim();
+  const lines = [
+    'BEGIN:VCARD',
+    'VERSION:3.0',
+    `N:;${vcardEscape(c.name)};;;`,
+    `FN:${vcardEscape(c.name)}`,
+  ];
+  if(org || bus) lines.push(`ORG:${vcardEscape(org)}${bus?';'+vcardEscape(bus):''}`);
+  if(c.phone) lines.push(`TEL;TYPE=CELL:${c.phone}`);
+  if(c.note) lines.push(`NOTE:${vcardEscape(c.note)}`);
+  lines.push('END:VCARD');
+  return lines.join('\r\n');
+}
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._h);
+  toast._h = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+function downloadSingle(c){
+  const vcf = buildVCard(c);
+  const uri = 'data:text/vcard;charset=utf-8,' + encodeURIComponent(vcf);
+  const a = document.createElement('a');
+  a.href = uri;
+  a.download = (c.name||'contact').replace(/[\\/:*?"<>|]/g,'').slice(0,60) + '.vcf';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+function exportAll(){
+  const chosen = contacts.filter(c=>c.include);
+  if(chosen.length===0){ toast('لا توجد جهات اتصال محددة'); return; }
+  const body = chosen.map(buildVCard).join('\r\n');
+  const blob = new Blob([body], {type:'text/vcard;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const bus = document.getElementById('busName').value.trim() || 'جهات_الاتصال';
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = bus.replace(/[\\/:*?"<>|]/g,'').slice(0,60) + '.vcf';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 4000);
+  toast(`تم تنزيل ${chosen.length} جهة اتصال`);
+}
+
+function loadWorkbookFromArrayBuffer(buf, label){
+  try{
+    const wb = XLSX.read(buf, {type:'array'});
+    const sheet = wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(sheet, {header:1, raw:false, defval:''});
+    contacts = parseRows(rows);
+    document.getElementById('fileNameLabel').textContent = label ? `تم تحميل: ${label} — ${contacts.length} جهة اتصال` : '';
+    render();
+    if(contacts.length===0) toast('لم يتم العثور على أرقام هواتف في الملف');
+  }catch(err){
+    toast('تعذّرت قراءة الملف — تأكد أنه Excel صالح');
+  }
+}
+
+function handleFile(file){
+  const reader = new FileReader();
+  reader.onload = e => loadWorkbookFromArrayBuffer(e.target.result, file.name);
+  reader.readAsArrayBuffer(file);
+}
+
+document.getElementById('fileInput').addEventListener('change', e=>{
+  if(e.target.files[0]) handleFile(e.target.files[0]);
+});
+const dz = document.getElementById('dropZone');
+dz.addEventListener('click', ()=>document.getElementById('fileInput').click());
+dz.addEventListener('dragover', e=>{e.preventDefault(); dz.classList.add('drag');});
+dz.addEventListener('dragleave', ()=>dz.classList.remove('drag'));
+dz.addEventListener('drop', e=>{
+  e.preventDefault(); dz.classList.remove('drag');
+  if(e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+});
+
+document.getElementById('exportAll').addEventListener('click', exportAll);
+document.getElementById('toggleAll').addEventListener('click', ()=>{
+  const anyIncluded = contacts.some(c=>c.include);
+  contacts.forEach(c=> c.include = !anyIncluded);
+  document.getElementById('toggleAll').textContent = anyIncluded ? 'تحديد الكل' : 'إلغاء تحديد الكل';
+  render();
+});
+
+// initial load with the provided bus roster
+contacts = parseRows(SAMPLE_DATA);
+document.getElementById('fileNameLabel').textContent = `تم تحميل الملف الأصلي — ${contacts.length} جهة اتصال`;
+render();
+</script>
+</body>
+</html>
