@@ -2,6 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
 <title>بطاقات الاتصال — حملة الخلف</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -247,6 +250,14 @@
   }
   .addone:active{transform:scale(.97);}
 
+  .summary .btns{display:flex;gap:6px;align-items:center;}
+  .linkbtn.danger{color:var(--danger);}
+  .delone{
+    background:none;border:1px solid var(--line);
+    color:var(--danger);
+    width:30px;height:30px;border-radius:8px;
+    font-size:1rem;line-height:1;cursor:pointer;flex-shrink:0;
+  }
   .empty{
     text-align:center;
     color:var(--ink-soft);
@@ -331,11 +342,11 @@
     <div class="row2">
       <div>
         <label class="field">اسم الحملة / الجهة</label>
-        <input type="text" id="orgName" value="حملة الخلف">
+        <input type="text" id="orgName" value="حملة الخلف" autocomplete="off">
       </div>
       <div>
         <label class="field">اسم الباص / المجموعة</label>
-        <input type="text" id="busName" value="باص 3 - الوطني">
+        <input type="text" id="busName" value="" placeholder="مثال: باص 3" autocomplete="off">
       </div>
     </div>
   </div>
@@ -345,7 +356,7 @@
     <div class="drop" id="dropZone">
       <div>📄 اسحب ملف الإكسل هنا أو <strong>اضغط للاختيار</strong></div>
       <div style="font-size:.78rem;margin-top:4px;">أعمدة الاسم ورقم الجوال يتم التعرف عليها تلقائياً</div>
-      <input type="file" id="fileInput" accept=".xlsx,.xls,.csv">
+      <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" autocomplete="off">
       <div class="filename" id="fileNameLabel"></div>
     </div>
   </div>
@@ -353,7 +364,7 @@
   <div class="card">
     <div class="summary">
       <div class="count">عدد جهات الاتصال: <b id="countNum">0</b></div>
-      <button class="linkbtn" id="toggleAll">إلغاء تحديد الكل</button>
+      <div class="btns"><button class="linkbtn" id="toggleAll">إلغاء تحديد الكل</button><button class="linkbtn danger" id="clearAll">🗑 مسح القائمة</button></div>
     </div>
     <ul class="contacts" id="contactsList"></ul>
     <div class="empty" id="emptyState" style="display:none;">لا توجد بيانات بعد — ارفع ملف إكسل ليظهر هنا.</div>
@@ -378,7 +389,6 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const SAMPLE_DATA = [["rab 48", "الشيخ نايف علي عبدالله الجطيل (الشيوخ)", "569785590"], ["rab 49", "أمين حاجي العيد", "0564895400"], ["rab 51", "علي يونس الخلف (الكوادر)", "565537043"], ["rab 52", "محمد أيوب البراهيم", "0540684709"], ["rab 54", "ماجد محمد الصحيح", "0560862777"], ["rab 55", "فاضل ماجد الصحيح", "0561103148"], ["rab 56", "احمد عيسى احمد الخلف", "0578528320"], ["rab 57", "عبدالله عيسى الخلف", "0503925507"], ["rab 58", "حسن احمد الخلف", "0542157044"], ["rab 59", "عيسى إبراهيم بوخليف", "0569164834"], ["rab 60", "محمد احمد العاشور", "0530982960"], ["rab 61", "كاظم محمد العاشور", "0546691508"], ["rab 62", "حبيب احمد الصالح", "0569530146"], ["rab 63", "أحمد حبيب الصالح", "0542189166"]];
 
 let contacts = []; // {id, name, phone, note, include}
 
@@ -458,17 +468,26 @@ function render(){
           <div class="c-meta"><span>${escapeHtml(c.phone||'—')}</span>${c.note?`<span class="note">${escapeHtml(c.note)}</span>`:''}</div>
         </div>
         <a class="addone" data-id="${c.id}" href="#">إضافة</a>
+        <button class="delone" data-id="${c.id}" title="حذف">✕</button>
       `;
       list.appendChild(li);
     });
   }
   document.getElementById('countNum').textContent = contacts.filter(c=>c.include).length;
+  document.querySelector('.summary .btns').style.display = contacts.length ? 'flex' : 'none';
 
   list.querySelectorAll('.incl').forEach(cb=>{
     cb.addEventListener('change', e=>{
       const id = Number(e.target.dataset.id);
       const c = contacts.find(x=>x.id===id);
       if(c){ c.include = e.target.checked; render(); }
+    });
+  });
+  list.querySelectorAll('.delone').forEach(b=>{
+    b.addEventListener('click', e=>{
+      const id = Number(e.currentTarget.dataset.id);
+      contacts = contacts.filter(x=>x.id!==id);
+      render();
     });
   });
   list.querySelectorAll('.addone').forEach(a=>{
@@ -563,6 +582,7 @@ function handleFile(file){
 
 document.getElementById('fileInput').addEventListener('change', e=>{
   if(e.target.files[0]) handleFile(e.target.files[0]);
+  e.target.value = '';
 });
 const dz = document.getElementById('dropZone');
 dz.addEventListener('click', ()=>document.getElementById('fileInput').click());
@@ -581,10 +601,21 @@ document.getElementById('toggleAll').addEventListener('click', ()=>{
   render();
 });
 
-// initial load with the provided bus roster
-contacts = parseRows(SAMPLE_DATA);
-document.getElementById('fileNameLabel').textContent = `تم تحميل الملف الأصلي — ${contacts.length} جهة اتصال`;
-render();
+function clearAll(){
+  contacts = [];
+  document.getElementById('fileNameLabel').textContent = '';
+  document.getElementById('fileInput').value = '';
+  document.getElementById('busName').value = '';
+  document.getElementById('toggleAll').textContent = 'إلغاء تحديد الكل';
+  render();
+}
+document.getElementById('clearAll').addEventListener('click', ()=>{
+  clearAll();
+  toast('تم مسح القائمة');
+});
+// always start empty — also when returning with the back button
+window.addEventListener('pageshow', clearAll);
+clearAll();
 </script>
 </body>
 </html>
