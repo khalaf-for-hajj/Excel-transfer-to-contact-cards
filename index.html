@@ -381,13 +381,25 @@
     <h2><span class="n">١</span> بيانات المجموعة</h2>
     <div class="row2">
       <div>
-        <label class="field">اسم الحملة / الجهة</label>
-        <input type="text" id="orgName" value="حملة الخلف" autocomplete="off">
+        <label class="field">الشركة (لجميع الأسماء)</label>
+        <input type="text" id="orgName" class="grpIn" value="حملة الخلف" autocomplete="off">
       </div>
       <div>
         <label class="field">اسم الباص / المجموعة</label>
-        <input type="text" id="busName" value="" placeholder="مثال: باص 3" autocomplete="off">
+        <input type="text" id="busName" class="grpIn" value="" placeholder="مثال: باص 3" autocomplete="off">
       </div>
+      <div>
+        <label class="field">اللقب / البادئة (لجميع الأسماء)</label>
+        <input type="text" id="groupPrefix" class="grpIn" value="" placeholder="مثال: حاج" autocomplete="off">
+      </div>
+      <div>
+        <label class="field">ملاحظة (لجميع الأسماء)</label>
+        <input type="text" id="groupNote" class="grpIn" value="" placeholder="مثال: حج 1447" autocomplete="off">
+      </div>
+    </div>
+    <div class="note-box" style="margin-top:12px;">
+      ما تكتبه هنا يُطبَّق على كل الأسماء تلقائياً. البيانات الخاصة لكل شخص (الاسم والجوال وملاحظته) تبقى له.
+      إذا كتبت لقباً أو شركة داخل اسم شخص معيّن، تُستخدم بدل العامة له وحده، والملاحظة العامة تُضاف قبل ملاحظته الخاصة.
     </div>
   </div>
 
@@ -479,8 +491,13 @@ function splitName(full){
   return {prefix, first, middle, last, extras};
 }
 
+function gv(id){ return (document.getElementById(id).value||'').trim(); }
+function effPrefix(c){ return (c.prefix||'').trim() || gv('groupPrefix'); }
+function effCompany(c){ return (c.company||'').trim() || gv('orgName'); }
+function effNote(c){ return [gv('groupNote'), (c.note||'').trim()].filter(Boolean).join(' — '); }
 function displayName(c){
-  return [c.prefix, c.first, c.middle, c.last].filter(Boolean).join(' ') || 'بدون اسم';
+  const n = [effPrefix(c), c.first, c.middle, c.last].filter(Boolean).join(' ');
+  return n || 'بدون اسم';
 }
 
 function parseRows(rows){
@@ -515,20 +532,26 @@ function parseRows(rows){
 let openId = null;
 
 const FIELDS = [
-  {grp:1, key:'prefix', label:'اللقب',        ph:'مثال: الشيخ'},
+  {grp:1, key:'prefix', label:'اللقب',        ph:'__PREFIX__'},
   {grp:1, key:'first',  label:'الاسم الأول',   ph:'الاسم الأول'},
   {grp:1, key:'middle', label:'الاسم الأوسط',  ph:'الاسم الأوسط'},
   {grp:1, key:'last',   label:'اسم العائلة',   ph:'اسم العائلة'},
   {grp:1, key:'company',label:'الشركة',        ph:'__ORG__'},
   {grp:2, key:'phone',  label:'جوال',          ph:'+9665xxxxxxxx', ltr:true},
-  {grp:3, key:'note',   label:'ملاحظات',       ph:'ملاحظات', area:true},
+  {grp:3, key:'note',   label:'ملاحظات خاصة',  ph:'__NOTE__', area:true},
 ];
 
 function editPanel(c){
-  const org = document.getElementById('orgName').value.trim() || 'الشركة';
+  const org = gv('orgName') || 'الشركة';
+  const gp = gv('groupPrefix'), gn = gv('groupNote');
+  const PH = {
+    '__ORG__': org,
+    '__PREFIX__': gp ? `${gp} (عام)` : 'مثال: الشيخ',
+    '__NOTE__': gn ? `تُضاف بعد الملاحظة العامة: «${gn}»` : 'ملاحظات',
+  };
   const groups = [1,2,3].map(g=>{
     const rows = FIELDS.filter(f=>f.grp===g).map(f=>{
-      const ph = f.ph==='__ORG__' ? org : f.ph;
+      const ph = PH[f.ph] || f.ph;
       const val = escapeHtml(c[f.key]||'');
       const input = f.area
         ? `<textarea data-id="${c.id}" data-key="${f.key}" placeholder="${escapeHtml(ph)}">${val}</textarea>`
@@ -556,7 +579,7 @@ function render(){
         <input type="checkbox" ${c.include?'checked':''} data-id="${c.id}" class="incl">
         <div class="c-info" data-id="${c.id}">
           <div class="c-name"><span class="nm">${escapeHtml(displayName(c))}</span><span class="chev">${isOpen?'▲ إغلاق':'▼ تعديل'}</span></div>
-          <div class="c-meta"><span class="ph">${escapeHtml(c.phone||'—')}</span>${c.note?`<span class="note">${escapeHtml(c.note)}</span>`:''}</div>
+          <div class="c-meta"><span class="ph">${escapeHtml(c.phone||'—')}</span>${effNote(c)?`<span class="note">${escapeHtml(effNote(c))}</span>`:''}</div>
         </div>
         <a class="addone" data-id="${c.id}" href="#">إضافة</a>
         <button class="delone" data-id="${c.id}" title="حذف">✕</button>
@@ -618,21 +641,21 @@ function vcardEscape(s){
 }
 
 function buildVCard(c){
-  const org = document.getElementById('orgName').value.trim();
-  const bus = document.getElementById('busName').value.trim();
-  const company = (c.company||'').trim() || org;
+  const bus = gv('busName');
+  const company = effCompany(c);
   const e = v => vcardEscape((v||'').trim());
   const lines = [
     'BEGIN:VCARD',
     'VERSION:3.0',
     // N: اسم العائلة ; الاسم الأول ; الاسم الأوسط ; اللقب ; لاحقة
-    `N:${e(c.last)};${e(c.first)};${e(c.middle)};${e(c.prefix)};`,
+    `N:${e(c.last)};${e(c.first)};${e(c.middle)};${e(effPrefix(c))};`,
     `FN:${vcardEscape(displayName(c))}`,
   ];
   if(company || bus) lines.push(`ORG:${vcardEscape(company)}${bus?';'+vcardEscape(bus):''}`);
   const phone = normalizePhone(c.phone);
   if(phone) lines.push(`TEL;type=CELL;type=VOICE;type=pref:${phone}`);
-  if((c.note||'').trim()) lines.push(`NOTE:${e(c.note)}`);
+  const note = effNote(c);
+  if(note) lines.push(`NOTE:${vcardEscape(note)}`);
   lines.push('END:VCARD');
   return lines.join('\r\n');
 }
@@ -707,7 +730,7 @@ dz.addEventListener('drop', e=>{
 });
 
 document.getElementById('exportAll').addEventListener('click', exportAll);
-document.getElementById('orgName').addEventListener('change', ()=>{ if(openId!==null) render(); });
+document.querySelectorAll('.grpIn').forEach(el=>el.addEventListener('input', ()=>render()));
 document.getElementById('toggleAll').addEventListener('click', ()=>{
   const anyIncluded = contacts.some(c=>c.include);
   contacts.forEach(c=> c.include = !anyIncluded);
@@ -721,6 +744,8 @@ function clearAll(){
   document.getElementById('fileNameLabel').textContent = '';
   document.getElementById('fileInput').value = '';
   document.getElementById('busName').value = '';
+  document.getElementById('groupPrefix').value = '';
+  document.getElementById('groupNote').value = '';
   document.getElementById('toggleAll').textContent = 'إلغاء تحديد الكل';
   render();
 }
