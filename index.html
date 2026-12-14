@@ -258,6 +258,46 @@
     width:30px;height:30px;border-radius:8px;
     font-size:1rem;line-height:1;cursor:pointer;flex-shrink:0;
   }
+  ul.contacts li{flex-wrap:wrap;}
+  .c-info{cursor:pointer;}
+  .c-name{display:flex;align-items:center;gap:6px;}
+  .c-name .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+  .c-name .chev{font-size:.7rem;color:var(--ink-soft);flex-shrink:0;font-weight:500;}
+  .c-meta{flex-wrap:wrap;}
+  .c-meta .note{white-space:nowrap;}
+  .edit{
+    flex-basis:100%;
+    width:100%;min-width:0;
+    margin-top:8px;
+    display:flex;flex-direction:column;gap:10px;
+  }
+  .grp{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:14px;
+    overflow:hidden;
+  }
+  .fld{
+    display:flex;align-items:center;gap:10px;
+    padding:0 14px;
+    border-bottom:1px solid var(--line);
+    min-height:46px;
+  }
+  .fld:last-child{border-bottom:none;}
+  .fld label{
+    font-size:.78rem;color:var(--primary);font-weight:700;
+    width:92px;flex-shrink:0;
+  }
+  .fld input,.fld textarea{
+    flex:1;min-width:0;width:100%;
+    border:none;background:transparent;color:var(--ink);
+    font-family:'Tajawal',sans-serif;font-size:.95rem;
+    padding:11px 0;outline:none;
+  }
+  .fld input.ltr{direction:ltr;text-align:right;}
+  .fld textarea{resize:vertical;min-height:60px;}
+  .fld.top{align-items:flex-start;}
+  .fld.top label{padding-top:12px;}
   .empty{
     text-align:center;
     color:var(--ink-soft);
@@ -355,7 +395,7 @@
     <h2><span class="n">٢</span> ملف الإكسل</h2>
     <div class="drop" id="dropZone">
       <div>📄 اسحب ملف الإكسل هنا أو <strong>اضغط للاختيار</strong></div>
-      <div style="font-size:.78rem;margin-top:4px;">أعمدة الاسم ورقم الجوال يتم التعرف عليها تلقائياً</div>
+      <div style="font-size:.78rem;margin-top:4px;">أعمدة الاسم ورقم الجوال يتم التعرف عليها تلقائياً — اضغط على أي اسم لتعديل حقوله</div>
       <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" autocomplete="off">
       <div class="filename" id="fileNameLabel"></div>
     </div>
@@ -413,41 +453,91 @@ function looksLikeName(str){
   return /[A-Za-zء-ي]/.test(str) && !looksLikePhone(str);
 }
 
+const PREFIXES = ['الشيخ','شيخ','السيد','سيد','الحاج','حاج','الدكتور','دكتور','د.','د','المهندس','م.','الأستاذ','الاستاذ','أ.'];
+
+function splitName(full){
+  let s = String(full||'').replace(/\s+/g,' ').trim();
+  const extras = [];
+  // text in brackets goes to notes: "علي الخلف (الكوادر)"
+  s = s.replace(/[\(\[（]([^\)\]）]*)[\)\]）]/g, (m,inner)=>{ if(inner.trim()) extras.push(inner.trim()); return ' '; })
+       .replace(/\s+/g,' ').trim();
+  let words = s.split(' ').filter(Boolean);
+  let prefix = '';
+  while(words.length>1 && PREFIXES.includes(words[0])){ prefix += (prefix?' ':'') + words.shift(); }
+  // keep compound names together: "عبد الله" -> "عبد الله"
+  const joined = [];
+  for(let i=0;i<words.length;i++){
+    const w = words[i];
+    if((w==='عبد' || w==='أبو' || w==='ابو' || w==='بو') && i+1<words.length){ joined.push(w+' '+words[i+1]); i++; }
+    else joined.push(w);
+  }
+  words = joined;
+  let first='', middle='', last='';
+  if(words.length===1){ first = words[0]; }
+  else if(words.length===2){ first = words[0]; last = words[1]; }
+  else if(words.length>=3){ first = words[0]; last = words[words.length-1]; middle = words.slice(1,-1).join(' '); }
+  return {prefix, first, middle, last, extras};
+}
+
+function displayName(c){
+  return [c.prefix, c.first, c.middle, c.last].filter(Boolean).join(' ') || 'بدون اسم';
+}
+
 function parseRows(rows){
   const out = [];
   let idc = 1;
   for(const row of rows){
     const cells = row.map(c=> (c===null||c===undefined)?'':String(c).trim()).filter(c=>c!=='');
     if(cells.length===0) continue;
-    let phone = '', name = '', notes = [];
-    // find phone cell
     const phoneIdx = cells.findIndex(looksLikePhone);
-    if(phoneIdx === -1){
-      // whole row has no phone -> likely header row, skip
-      continue;
-    }
-    phone = normalizePhone(cells[phoneIdx]);
-    // find name: longest cell containing letters, excluding the phone cell
-    let bestLen = -1;
+    if(phoneIdx === -1) continue; // header row
+    const phone = normalizePhone(cells[phoneIdx]);
+    let name = '', bestLen = -1;
     cells.forEach((c,i)=>{
       if(i===phoneIdx) return;
       if(looksLikeName(c) && c.length>bestLen){ bestLen = c.length; name = c; }
     });
-    cells.forEach((c,i)=>{
-      if(i===phoneIdx) return;
-      if(c===name) return;
-      notes.push(c);
-    });
-    if(!name) name = 'بدون اسم';
+    const notes = [];
+    cells.forEach((c,i)=>{ if(i!==phoneIdx && c!==name) notes.push(c); });
+    const n = splitName(name);
     out.push({
       id: idc++,
-      name,
+      prefix: n.prefix, first: n.first, middle: n.middle, last: n.last,
+      company: '',
       phone,
-      note: notes.join(' — '),
+      note: [...n.extras, ...notes].join(' — '),
       include: true
     });
   }
   return out;
+}
+
+let openId = null;
+
+const FIELDS = [
+  {grp:1, key:'prefix', label:'اللقب',        ph:'مثال: الشيخ'},
+  {grp:1, key:'first',  label:'الاسم الأول',   ph:'الاسم الأول'},
+  {grp:1, key:'middle', label:'الاسم الأوسط',  ph:'الاسم الأوسط'},
+  {grp:1, key:'last',   label:'اسم العائلة',   ph:'اسم العائلة'},
+  {grp:1, key:'company',label:'الشركة',        ph:'__ORG__'},
+  {grp:2, key:'phone',  label:'جوال',          ph:'+9665xxxxxxxx', ltr:true},
+  {grp:3, key:'note',   label:'ملاحظات',       ph:'ملاحظات', area:true},
+];
+
+function editPanel(c){
+  const org = document.getElementById('orgName').value.trim() || 'الشركة';
+  const groups = [1,2,3].map(g=>{
+    const rows = FIELDS.filter(f=>f.grp===g).map(f=>{
+      const ph = f.ph==='__ORG__' ? org : f.ph;
+      const val = escapeHtml(c[f.key]||'');
+      const input = f.area
+        ? `<textarea data-id="${c.id}" data-key="${f.key}" placeholder="${escapeHtml(ph)}">${val}</textarea>`
+        : `<input type="${f.key==='phone'?'tel':'text'}" ${f.ltr?'class="ltr"':''} data-id="${c.id}" data-key="${f.key}" value="${val}" placeholder="${escapeHtml(ph)}" autocomplete="off">`;
+      return `<div class="fld ${f.area?'top':''}"><label>${f.label}</label>${input}</div>`;
+    }).join('');
+    return `<div class="grp">${rows}</div>`;
+  }).join('');
+  return `<div class="edit">${groups}</div>`;
 }
 
 function render(){
@@ -461,14 +551,16 @@ function render(){
     contacts.forEach(c=>{
       const li = document.createElement('li');
       if(!c.include) li.classList.add('excluded');
+      const isOpen = openId===c.id;
       li.innerHTML = `
         <input type="checkbox" ${c.include?'checked':''} data-id="${c.id}" class="incl">
-        <div class="c-info">
-          <div class="c-name">${escapeHtml(c.name)}</div>
-          <div class="c-meta"><span>${escapeHtml(c.phone||'—')}</span>${c.note?`<span class="note">${escapeHtml(c.note)}</span>`:''}</div>
+        <div class="c-info" data-id="${c.id}">
+          <div class="c-name"><span class="nm">${escapeHtml(displayName(c))}</span><span class="chev">${isOpen?'▲ إغلاق':'▼ تعديل'}</span></div>
+          <div class="c-meta"><span class="ph">${escapeHtml(c.phone||'—')}</span>${c.note?`<span class="note">${escapeHtml(c.note)}</span>`:''}</div>
         </div>
         <a class="addone" data-id="${c.id}" href="#">إضافة</a>
         <button class="delone" data-id="${c.id}" title="حذف">✕</button>
+        ${isOpen?editPanel(c):''}
       `;
       list.appendChild(li);
     });
@@ -478,23 +570,40 @@ function render(){
 
   list.querySelectorAll('.incl').forEach(cb=>{
     cb.addEventListener('change', e=>{
-      const id = Number(e.target.dataset.id);
-      const c = contacts.find(x=>x.id===id);
+      const c = contacts.find(x=>x.id===Number(e.target.dataset.id));
       if(c){ c.include = e.target.checked; render(); }
+    });
+  });
+  list.querySelectorAll('.c-info').forEach(el=>{
+    el.addEventListener('click', e=>{
+      const id = Number(e.currentTarget.dataset.id);
+      openId = (openId===id) ? null : id;
+      render();
+    });
+  });
+  list.querySelectorAll('.edit input, .edit textarea').forEach(inp=>{
+    inp.addEventListener('input', e=>{
+      const c = contacts.find(x=>x.id===Number(e.target.dataset.id));
+      if(!c) return;
+      c[e.target.dataset.key] = e.target.value;
+      // update the summary line without losing focus
+      const li = e.target.closest('li');
+      li.querySelector('.nm').textContent = displayName(c);
+      li.querySelector('.ph').textContent = c.phone || '—';
     });
   });
   list.querySelectorAll('.delone').forEach(b=>{
     b.addEventListener('click', e=>{
       const id = Number(e.currentTarget.dataset.id);
       contacts = contacts.filter(x=>x.id!==id);
+      if(openId===id) openId = null;
       render();
     });
   });
   list.querySelectorAll('.addone').forEach(a=>{
     a.addEventListener('click', e=>{
       e.preventDefault();
-      const id = Number(e.currentTarget.dataset.id);
-      const c = contacts.find(x=>x.id===id);
+      const c = contacts.find(x=>x.id===Number(e.currentTarget.dataset.id));
       if(c) downloadSingle(c);
     });
   });
@@ -511,15 +620,19 @@ function vcardEscape(s){
 function buildVCard(c){
   const org = document.getElementById('orgName').value.trim();
   const bus = document.getElementById('busName').value.trim();
+  const company = (c.company||'').trim() || org;
+  const e = v => vcardEscape((v||'').trim());
   const lines = [
     'BEGIN:VCARD',
     'VERSION:3.0',
-    `N:;${vcardEscape(c.name)};;;`,
-    `FN:${vcardEscape(c.name)}`,
+    // N: اسم العائلة ; الاسم الأول ; الاسم الأوسط ; اللقب ; لاحقة
+    `N:${e(c.last)};${e(c.first)};${e(c.middle)};${e(c.prefix)};`,
+    `FN:${vcardEscape(displayName(c))}`,
   ];
-  if(org || bus) lines.push(`ORG:${vcardEscape(org)}${bus?';'+vcardEscape(bus):''}`);
-  if(c.phone) lines.push(`TEL;TYPE=CELL:${c.phone}`);
-  if(c.note) lines.push(`NOTE:${vcardEscape(c.note)}`);
+  if(company || bus) lines.push(`ORG:${vcardEscape(company)}${bus?';'+vcardEscape(bus):''}`);
+  const phone = normalizePhone(c.phone);
+  if(phone) lines.push(`TEL;type=CELL;type=VOICE;type=pref:${phone}`);
+  if((c.note||'').trim()) lines.push(`NOTE:${e(c.note)}`);
   lines.push('END:VCARD');
   return lines.join('\r\n');
 }
@@ -537,7 +650,7 @@ function downloadSingle(c){
   const uri = 'data:text/vcard;charset=utf-8,' + encodeURIComponent(vcf);
   const a = document.createElement('a');
   a.href = uri;
-  a.download = (c.name||'contact').replace(/[\\/:*?"<>|]/g,'').slice(0,60) + '.vcf';
+  a.download = (displayName(c)||'contact').replace(/[\\/:*?"<>|]/g,'').slice(0,60) + '.vcf';
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -594,6 +707,7 @@ dz.addEventListener('drop', e=>{
 });
 
 document.getElementById('exportAll').addEventListener('click', exportAll);
+document.getElementById('orgName').addEventListener('change', ()=>{ if(openId!==null) render(); });
 document.getElementById('toggleAll').addEventListener('click', ()=>{
   const anyIncluded = contacts.some(c=>c.include);
   contacts.forEach(c=> c.include = !anyIncluded);
@@ -603,6 +717,7 @@ document.getElementById('toggleAll').addEventListener('click', ()=>{
 
 function clearAll(){
   contacts = [];
+  openId = null;
   document.getElementById('fileNameLabel').textContent = '';
   document.getElementById('fileInput').value = '';
   document.getElementById('busName').value = '';
