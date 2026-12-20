@@ -169,19 +169,26 @@
 <!-- STEP 2 -->
 <section class="card locked" id="s2">
   <h2><span class="n" id="n2">٢</span> احفظ الأرقام في جوالك</h2>
-  <p class="desc">يُضاف رمز قصير <b>في آخر</b> كل اسم، فيبقى الاسم ظاهرًا كاملًا في الواتساب، وتكتب الرمز في البحث فتظهر كل أسماء الحافلة.</p>
-  <label class="field" for="tag">الرمز (حرف ورقم الحافلة يكفي)</label>
-  <input type="text" id="tag" class="cfg" autocomplete="off" placeholder="مثال: ب11" maxlength="6">
-  <p class="desc" id="tagWarn" style="margin:6px 0 0;color:var(--clay)" hidden>الرمز طويل. اجعله قصيرًا مثل «ب11» حتى لا يزحم الاسم.</p>
-  <p class="desc" style="margin:6px 0 12px">هكذا يظهر الاسم في جوالك: <b id="tagEx"></b></p>
+  <p class="desc">هكذا تُحفظ الأسماء في جوالك:</p>
+  <div class="sub" style="padding:12px 14px">
+    <b id="tagEx" style="font-size:1.05rem;display:block"></b>
+    <span id="orgEx" style="color:var(--ink-soft);font-size:.9rem"></span>
+  </div>
+  <p class="desc">للبحث عن أسماء الرحلة في جوالك أو في الواتساب اكتب: <b id="tagOnly" style="direction:ltr;unicode-bidi:isolate"></b></p>
   <button class="big" id="vcfAll" type="button">حفظ كل الأرقام<small id="vcfAllSub"></small></button>
   <div class="row"><button class="sm" id="vcfM" type="button">الرجال فقط</button><button class="sm" id="vcfF" type="button">النساء فقط</button></div>
+  <details>
+    <summary>تغيير الرمز</summary>
+    <label class="field" for="tag">الرمز في آخر الاسم (حروف إنجليزية وأرقام بدون مسافات)</label>
+    <input type="text" id="tag" class="cfg" autocomplete="off" placeholder="مثال: R48T3" maxlength="8" dir="ltr">
+    <p class="desc" id="tagWarn" style="margin:6px 0 0;color:var(--clay)" hidden>اجعل الرمز قصيرًا حتى لا يزحم الاسم.</p>
+  </details>
   <details>
     <summary>كيف أكمل الحفظ؟</summary>
     <ol class="how">
       <li><b>آيفون:</b> بعد التنزيل افتح الملف، ثم اضغط «إضافة كل جهات الاتصال».</li>
       <li><b>أندرويد:</b> افتح الملف من الإشعار أو من «التنزيلات»، واختر تطبيق «جهات الاتصال» ثم «استيراد».</li>
-      <li>للبحث: اكتب الرمز (مثل ب11) في بحث جهات الاتصال أو الواتساب، فتظهر كل أسماء الحافلة.</li>
+      <li>للبحث: اكتب الرمز في بحث جهات الاتصال أو الواتساب، فتظهر كل أسماء الرحلة.</li>
       <li>للحذف بعد الرحلة: ابحث بالرمز في جهات الاتصال، واحذف الأسماء التي تظهر.</li>
       <li>إذا حفظت الأسماء سابقًا برمز طويل في أولها: احذفها بالبحث عن ذلك الرمز، ثم احفظها من جديد من هنا.</li>
     </ol>
@@ -351,6 +358,16 @@ function readSheet(ws){
   }
   return {trip, busLabel, people: out};
 }
+const MONTHS = [[/محرم/, 'M', 'محرم'], [/صفر/, 'SF', 'صفر'], [/ربيع الأول|ربيع الاول/, 'RA', 'ربيع الأول'], [/ربيع الثاني|ربيع الآخر/, 'RB', 'ربيع الثاني'], [/جمادى الأولى|جمادى الاولى/, 'JA', 'جمادى الأولى'], [/جمادى الآخرة|جمادى الثانية|جمادى الاخرة/, 'JB', 'جمادى الآخرة'], [/رجب/, 'R', 'رجب'], [/شعبان/, 'SH', 'شعبان'], [/رمضان/, 'RM', 'رمضان'], [/شوال/, 'SW', 'شوال'], [/القعدة/, 'DQ', 'ذو القعدة'], [/الحجة/, 'DH', 'ذو الحجة']];
+const ORD = [[/الأول|الاول|الأولى|الاولى/, 1, 'الأولى'], [/الثاني|الثانية/, 2, 'الثانية'], [/الثالث|الثالثة/, 3, 'الثالثة'], [/الرابع|الرابعة/, 4, 'الرابعة'], [/الخامس|الخامسة/, 5, 'الخامسة'], [/السادس|السادسة/, 6, 'السادسة']];
+function autoCode(raw, bus){
+  raw = AR(raw || '');
+  const mo = MONTHS.find(m => m[0].test(raw)), od = ORD.find(o => o[0].test(raw)), yr = (raw.match(/14\d\d/) || [])[0];
+  if(!mo){ return {code: 'B' + (bus || ''), org: 'حملة الخلف'} }
+  const code = mo[1] + (yr ? yr.slice(2) : '') + (od ? 'T' + od[1] : '');
+  const org = [mo[2], od ? od[2] : '', yr ? yr.slice(2) : ''].filter(Boolean).join(' ');
+  return {code, org};
+}
 function tidyTrip(t){return t.replace(/\s*[\d٠-٩][\d٠-٩\s\/\-–]*هـ?\s*$/,'').trim()}
 function staffName(p, role){
   let n = p.name;
@@ -366,7 +383,8 @@ function applySheet(ws, fileName){
   S.busLabel = r.busLabel;
   const m = (r.busLabel || fileName).match(/\d+/);
   S.bus = m ? m[0] : '';
-  S.tag = 'ب' + (S.bus || '');
+  const ac = autoCode(r.trip, S.bus);
+  S.tag = ac.code; S.org = ac.org;
   S.people = r.people;
   S.links = {m:'', f:''};
   for(const role of TEAM){ const p = r.people.find(x => x.role === role); if(p) S.team[role] = staffName(p, role) }
@@ -401,9 +419,9 @@ function vcard(p){
   const L = ['BEGIN:VCARD','VERSION:3.0',
     `N:${vEsc(p.last)};${vEsc(p.first)};${vEsc(p.middle)};;${vEsc(tag)}`,
     `FN:${vEsc(p.name + (tag ? ' ' + tag : ''))}`,
-    `ORG:${vEsc('حملة الخلف' + (tag ? ' ' + tag : ''))};${vEsc('حافلة ' + S.bus)}`];
+    `ORG:${vEsc(S.org || 'حملة الخلف')};${vEsc('bus ' + S.bus)}`];
   if(ph) L.push(`TEL;type=CELL;type=VOICE;type=pref:+${ph}`);
-  L.push(`NOTE:${vEsc([S.trip, 'حافلة ' + S.bus, p.g === 'm' ? 'رجال' : 'نساء'].filter(Boolean).join(' - '))}`);
+  L.push(`NOTE:${vEsc((p.g === 'm' ? 'رجل' : 'أنثى') + ' — ' + S.bus)}`);
   L.push('END:VCARD');
   return L.join('\r\n');
 }
@@ -490,7 +508,9 @@ function render(){
   const withPhone = S.people.filter(p => p.phone).length;
   $('vcfAllSub').textContent = withPhone + ' رقمًا في ملف واحد';
   $('tagEx').textContent = (S.people[0] ? S.people[0].name : 'حسن عبدالله بوعبيد') + (S.tag ? ' ' + S.tag : '');
-  $('tagWarn').hidden = (S.tag || '').length <= 4;
+  $('tagWarn').hidden = (S.tag || '').length <= 6;
+  $('orgEx').textContent = '\u2067' + (S.org || 'حملة الخلف') + '\u2069 · \u2066bus ' + (S.bus || '') + '\u2069';
+  $('tagOnly').textContent = S.tag || '—';
   $('gTabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.g === S.g)));
   $('gName').textContent = groupName(S.g);
   const list = members(S.g), sent = list.filter(p => p.sent[S.g]).length;
@@ -517,7 +537,7 @@ $('sheetBtns').onclick = e => { const b = e.target.closest('button'); if(!b || !
 $('reviewList').onclick = e => { const b = e.target.closest('.gbtn'); if(!b) return; const p = S.people.find(x => x.id === +b.dataset.id); p.g = p.g === 'm' ? 'f' : 'm'; save(); render() };
 $('trip').oninput = () => { S.trip = v('trip'); save(); render() };
 $('bus').oninput = () => { S.bus = v('bus'); save(); render() };
-$('tag').oninput = () => { S.tag = v('tag').replace(/\s+/g, ''); save(); render() };
+$('tag').oninput = () => { S.tag = v('tag').replace(/\s+/g, '').toUpperCase(); save(); render() };
 TEAM.forEach(k => $(k).oninput = () => { S.team[k] = v(k); save(); render() });
 $('vcfAll').onclick = () => downloadVcf(S.people, '');
 $('vcfM').onclick = () => downloadVcf(members('m'), 'رجال');
