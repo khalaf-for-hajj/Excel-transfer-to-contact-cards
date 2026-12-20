@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="إداري الحافلة">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,6 +39,7 @@
   :focus-visible{outline:3px solid var(--sand);outline-offset:2px}
 
   header.top{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .logo{width:72px;height:72px;border-radius:16px;background:#fff;object-fit:contain;flex-shrink:0;box-shadow:var(--shadow);border:1px solid var(--line)}
   .seal{width:54px;height:54px;border-radius:50%;background:var(--primary);color:var(--primary-ink);display:flex;align-items:center;justify-content:center;font-family:'Cairo',sans-serif;font-weight:800;font-size:1.4rem;flex-shrink:0}
   header h1{font-family:'Cairo',sans-serif;font-weight:800;font-size:1.45rem;margin:0;color:var(--primary);line-height:1.2}
   header p{margin:2px 0 0;color:var(--ink-soft);font-size:.95rem}
@@ -120,7 +121,7 @@
 <div class="wrap">
 
 <header class="top">
-  <div class="seal">خ</div>
+  <img class="logo" src="logo.png" alt="شعار حملة الخلف للحج والعمرة" width="72" height="72">
   <div>
     <h1>مساعد إداري الحافلة</h1>
     <p>ارفع كشف الباص، والباقي على التطبيق</p>
