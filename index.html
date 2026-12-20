@@ -169,10 +169,11 @@
 <!-- STEP 2 -->
 <section class="card locked" id="s2">
   <h2><span class="n" id="n2">٢</span> احفظ الأرقام في جوالك</h2>
-  <p class="desc">تُحفظ الأسماء ومعها رمز يميّزها، حتى تبحث عنها بسهولة وتحذفها بعد الرحلة.</p>
-  <label class="field" for="tag">الرمز قبل الأسماء</label>
-  <input type="text" id="tag" class="cfg" autocomplete="off" placeholder="مثال: ب11">
-  <p class="desc" style="margin:6px 0 12px">مثال: <b id="tagEx"></b></p>
+  <p class="desc">يُضاف رمز قصير <b>في آخر</b> كل اسم، فيبقى الاسم ظاهرًا كاملًا في الواتساب، وتكتب الرمز في البحث فتظهر كل أسماء الحافلة.</p>
+  <label class="field" for="tag">الرمز (حرف ورقم الحافلة يكفي)</label>
+  <input type="text" id="tag" class="cfg" autocomplete="off" placeholder="مثال: ب11" maxlength="6">
+  <p class="desc" id="tagWarn" style="margin:6px 0 0;color:var(--clay)" hidden>الرمز طويل. اجعله قصيرًا مثل «ب11» حتى لا يزحم الاسم.</p>
+  <p class="desc" style="margin:6px 0 12px">هكذا يظهر الاسم في جوالك: <b id="tagEx"></b></p>
   <button class="big" id="vcfAll" type="button">حفظ كل الأرقام<small id="vcfAllSub"></small></button>
   <div class="row"><button class="sm" id="vcfM" type="button">الرجال فقط</button><button class="sm" id="vcfF" type="button">النساء فقط</button></div>
   <details>
@@ -180,7 +181,9 @@
     <ol class="how">
       <li><b>آيفون:</b> بعد التنزيل افتح الملف، ثم اضغط «إضافة كل جهات الاتصال».</li>
       <li><b>أندرويد:</b> افتح الملف من الإشعار أو من «التنزيلات»، واختر تطبيق «جهات الاتصال» ثم «استيراد».</li>
-      <li>للحذف بعد الرحلة: ابحث في جهات الاتصال عن الرمز، وستظهر كل أسماء الحافلة.</li>
+      <li>للبحث: اكتب الرمز (مثل ب11) في بحث جهات الاتصال أو الواتساب، فتظهر كل أسماء الحافلة.</li>
+      <li>للحذف بعد الرحلة: ابحث بالرمز في جهات الاتصال، واحذف الأسماء التي تظهر.</li>
+      <li>إذا حفظت الأسماء سابقًا برمز طويل في أولها: احذفها بالبحث عن ذلك الرمز، ثم احفظها من جديد من هنا.</li>
     </ol>
   </details>
 </section>
@@ -215,6 +218,7 @@
     <p class="desc" style="margin:8px 0 0">يفتح واتساب برسالة جاهزة، اضغط إرسال ثم ارجع هنا واضغط «أرسل للتالي» مرة أخرى.</p>
     <details>
       <summary>القائمة كاملة</summary>
+      <input type="search" id="findP" placeholder="ابحث بالاسم أو الرقم" style="width:100%;margin-top:8px;padding:12px 13px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-size:16px">
       <ul class="people" id="sendList"></ul>
       <div class="row"><button class="sm" id="resetSent" type="button">إعادة كل الحالات</button><span></span></div>
     </details>
@@ -395,9 +399,9 @@ function vEsc(s){return String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').
 function vcard(p){
   const tag = S.tag.trim(), ph = intlPhone(p.phone);
   const L = ['BEGIN:VCARD','VERSION:3.0',
-    `N:${vEsc(p.last)};${vEsc(p.first)};${vEsc(p.middle)};${vEsc(tag)};`,
-    `FN:${vEsc((tag ? tag + ' ' : '') + p.name)}`,
-    `ORG:حملة الخلف;${vEsc('حافلة ' + S.bus)}`];
+    `N:${vEsc(p.last)};${vEsc(p.first)};${vEsc(p.middle)};;${vEsc(tag)}`,
+    `FN:${vEsc(p.name + (tag ? ' ' + tag : ''))}`,
+    `ORG:${vEsc('حملة الخلف' + (tag ? ' ' + tag : ''))};${vEsc('حافلة ' + S.bus)}`];
   if(ph) L.push(`TEL;type=CELL;type=VOICE;type=pref:+${ph}`);
   L.push(`NOTE:${vEsc([S.trip, 'حافلة ' + S.bus, p.g === 'm' ? 'رجال' : 'نساء'].filter(Boolean).join(' - '))}`);
   L.push('END:VCARD');
@@ -485,7 +489,8 @@ function render(){
   $('reviewList').innerHTML = S.people.map(p => `<li><div class="pn"><b>${esc(p.name)}${p.role ? `<span class="badge">${ROLE_AR[p.role]}</span>` : ''}</b><span>${esc(p.phone || 'بدون رقم')}</span></div><button class="gbtn" type="button" data-id="${p.id}">${p.g === 'm' ? 'رجل' : 'امرأة'}</button></li>`).join('');
   const withPhone = S.people.filter(p => p.phone).length;
   $('vcfAllSub').textContent = withPhone + ' رقمًا في ملف واحد';
-  $('tagEx').textContent = (S.tag ? S.tag + ' ' : '') + (S.people[0] ? S.people[0].name : '');
+  $('tagEx').textContent = (S.people[0] ? S.people[0].name : 'حسن عبدالله بوعبيد') + (S.tag ? ' ' + S.tag : '');
+  $('tagWarn').hidden = (S.tag || '').length <= 4;
   $('gTabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.g === S.g)));
   $('gName').textContent = groupName(S.g);
   const list = members(S.g), sent = list.filter(p => p.sent[S.g]).length;
@@ -495,7 +500,8 @@ function render(){
   $('nextBtn').disabled = !next;
   $('nextName').textContent = next ? next.name : 'اكتمل الإرسال للجميع ✓';
   $('n3').textContent = list.length && sent === list.length ? '✓' : '٣'; $('n3').classList.toggle('ok', list.length && sent === list.length);
-  $('sendList').innerHTML = list.map(p => `<li class="${p.sent[S.g] ? 'sent' : ''}"><div class="pn"><b>${esc(p.name)}${p.role ? `<span class="badge">${ROLE_AR[p.role]}</span>` : ''}</b><span>${esc(p.phone || 'بدون رقم')}</span></div><button class="send ${p.sent[S.g] ? 'done' : ''}" type="button" data-id="${p.id}">${p.sent[S.g] ? 'أُرسلت ✓' : 'إرسال'}</button></li>`).join('');
+  const fq = ($('findP').value || '').trim();
+  $('sendList').innerHTML = list.filter(p => !fq || p.name.includes(fq) || (p.phone || '').includes(fq)).map(p => `<li class="${p.sent[S.g] ? 'sent' : ''}"><div class="pn"><b>${esc(p.name)}${p.role ? `<span class="badge">${ROLE_AR[p.role]}</span>` : ''}</b><span>${esc(p.phone || 'بدون رقم')}</span></div><button class="send ${p.sent[S.g] ? 'done' : ''}" type="button" data-id="${p.id}">${p.sent[S.g] ? 'أُرسلت ✓' : 'إرسال'}</button></li>`).join('');
   $('welcome').textContent = welcome(S.g);
 }
 
@@ -511,7 +517,7 @@ $('sheetBtns').onclick = e => { const b = e.target.closest('button'); if(!b || !
 $('reviewList').onclick = e => { const b = e.target.closest('.gbtn'); if(!b) return; const p = S.people.find(x => x.id === +b.dataset.id); p.g = p.g === 'm' ? 'f' : 'm'; save(); render() };
 $('trip').oninput = () => { S.trip = v('trip'); save(); render() };
 $('bus').oninput = () => { S.bus = v('bus'); save(); render() };
-$('tag').oninput = () => { S.tag = v('tag'); save(); render() };
+$('tag').oninput = () => { S.tag = v('tag').replace(/\s+/g, ''); save(); render() };
 TEAM.forEach(k => $(k).oninput = () => { S.team[k] = v(k); save(); render() });
 $('vcfAll').onclick = () => downloadVcf(S.people, '');
 $('vcfM').onclick = () => downloadVcf(members('m'), 'رجال');
@@ -524,6 +530,7 @@ $('pasteBtn').onclick = async () => {
 };
 $('nextBtn').onclick = () => { const p = members(S.g).find(x => !x.sent[S.g] && x.phone); if(p) sendTo(p) };
 $('sendList').onclick = e => { const b = e.target.closest('.send'); if(!b) return; const p = S.people.find(x => x.id === +b.dataset.id); if(p) sendTo(p) };
+$('findP').oninput = () => render();
 $('resetSent').onclick = () => { members(S.g).forEach(p => p.sent[S.g] = false); save(); render(); toast('تمت إعادة الحالات') };
 $('inviteTxt').oninput = () => { const t = $('inviteTxt').value; S.invite[S.g] = t.trim() === inviteDefault(S.g).trim() ? '' : t; save() };
 $('resetInvite').onclick = () => { S.invite[S.g] = ''; $('inviteTxt').value = inviteDefault(S.g); save(); toast('تم إرجاع النص المقترح') };
