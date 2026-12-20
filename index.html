@@ -2,760 +2,549 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
-<title>بطاقات الاتصال — حملة الخلف</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>مساعد إداري الحافلة — حملة الخلف</title>
+<meta name="theme-color" content="#134B3B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="إداري الحافلة">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#FBF7EF;
-    --paper:#FFFFFF;
-    --ink:#1C2620;
-    --ink-soft:#5B6560;
-    --line:#E4DDC9;
-    --primary:#134B3B;
-    --primary-ink:#EFF6F1;
-    --sand:#C39A56;
-    --sand-soft:#F1E6D0;
-    --clay:#A9552B;
-    --danger:#B23A2E;
-    --radius:14px;
-    --shadow: 0 1px 2px rgba(28,38,32,.06), 0 8px 24px rgba(28,38,32,.06);
+    --bg:#FBF7EF; --paper:#FFFFFF; --ink:#1C2620; --ink-soft:#5B6560;
+    --line:#E4DDC9; --primary:#134B3B; --primary-ink:#EFF6F1;
+    --sand:#C39A56; --sand-soft:#F1E6D0; --clay:#A9552B; --wa:#1F8A5F; --danger:#B23A2E;
+    --radius:16px; --shadow:0 1px 2px rgba(28,38,32,.06), 0 8px 24px rgba(28,38,32,.06);
   }
   @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]){
-      --bg:#141915;
-      --paper:#1B211C;
-      --ink:#EFEAE0;
-      --ink-soft:#A7AFA8;
-      --line:#2C352E;
-      --primary:#3FA37F;
-      --primary-ink:#0C1512;
-      --sand:#D9B573;
-      --sand-soft:#26301F;
-      --clay:#D98259;
-      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+    :root{
+      --bg:#141915; --paper:#1B211C; --ink:#EFEAE0; --ink-soft:#A7AFA8;
+      --line:#2C352E; --primary:#3FA37F; --primary-ink:#0C1512;
+      --sand:#D9B573; --sand-soft:#26301F; --clay:#D98259; --wa:#3FBE85; --danger:#F08A7E;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
     }
   }
-  :root[data-theme="dark"]{
-    --bg:#141915;
-    --paper:#1B211C;
-    --ink:#EFEAE0;
-    --ink-soft:#A7AFA8;
-    --line:#2C352E;
-    --primary:#3FA37F;
-    --primary-ink:#0C1512;
-    --sand:#D9B573;
-    --sand-soft:#26301F;
-    --clay:#D98259;
-    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
-  }
+  *{box-sizing:border-box;min-width:0}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:'Tajawal','Segoe UI',Tahoma,sans-serif;line-height:1.65;font-size:17px}
+  [hidden]{display:none!important}
+  .wrap{max-width:720px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px 90px}
+  button,input,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:3px solid var(--sand);outline-offset:2px}
 
-  *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;}
-  body{
-    background:var(--bg);
-    color:var(--ink);
-    font-family:'Tajawal','Segoe UI',sans-serif;
-    line-height:1.6;
-    min-height:100vh;
-  }
-  .wrap{
-    max-width:760px;
-    margin:0 auto;
-    padding:28px 18px 80px;
-  }
+  header.top{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .seal{width:54px;height:54px;border-radius:50%;background:var(--primary);color:var(--primary-ink);display:flex;align-items:center;justify-content:center;font-family:'Cairo',sans-serif;font-weight:800;font-size:1.4rem;flex-shrink:0}
+  header h1{font-family:'Cairo',sans-serif;font-weight:800;font-size:1.45rem;margin:0;color:var(--primary);line-height:1.2}
+  header p{margin:2px 0 0;color:var(--ink-soft);font-size:.95rem}
 
-  header.top{
-    display:flex;
-    align-items:flex-start;
-    justify-content:space-between;
-    gap:16px;
-    margin-bottom:22px;
-    padding-bottom:18px;
-    border-bottom:2px solid var(--line);
-  }
-  .brand h1{
-    font-family:'Cairo',sans-serif;
-    font-weight:800;
-    font-size:1.5rem;
-    margin:0 0 4px;
-    color:var(--primary);
-  }
-  .brand p{
-    margin:0;
-    color:var(--ink-soft);
-    font-size:.92rem;
-  }
-  .seal{
-    width:52px;height:52px;border-radius:50%;
-    background:var(--primary);
-    color:var(--primary-ink);
-    display:flex;align-items:center;justify-content:center;
-    font-family:'Cairo',sans-serif;font-weight:800;font-size:1.3rem;
-    flex-shrink:0;
-    box-shadow:var(--shadow);
-  }
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+  .card.locked{opacity:.5;pointer-events:none}
+  .card h2{font-family:'Cairo',sans-serif;font-size:1.15rem;font-weight:800;margin:0 0 10px;display:flex;align-items:center;gap:10px}
+  .card h2 .n{background:var(--primary);color:var(--primary-ink);width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+  .card h2 .n.ok{background:var(--wa);color:#fff}
+  .card p.desc{margin:0 0 12px;color:var(--ink-soft);font-size:.95rem}
 
-  .card{
-    background:var(--paper);
-    border:1px solid var(--line);
-    border-radius:var(--radius);
-    box-shadow:var(--shadow);
-    padding:20px;
-    margin-bottom:18px;
-  }
-  .card h2{
-    font-family:'Cairo',sans-serif;
-    font-size:1.05rem;
-    font-weight:700;
-    margin:0 0 14px;
-    color:var(--ink);
-    display:flex;
-    align-items:center;
-    gap:8px;
-  }
-  .card h2 .n{
-    background:var(--sand-soft);
-    color:var(--clay);
-    width:24px;height:24px;
-    border-radius:7px;
-    display:inline-flex;align-items:center;justify-content:center;
-    font-size:.85rem;font-weight:800;
-  }
+  .big{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:64px;border:0;border-radius:14px;background:var(--primary);color:var(--primary-ink);font-family:'Cairo',sans-serif;font-weight:800;font-size:1.1rem;padding:10px 16px;text-align:center;line-height:1.3}
+  .big small{font-family:'Tajawal',sans-serif;font-weight:500;font-size:.85rem;opacity:.85;margin-top:2px}
+  .big.wa{background:var(--wa);color:#fff}
+  .big.sand{background:var(--sand-soft);color:var(--clay);border:1.5px solid var(--line)}
+  .big:active{transform:scale(.99)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .sm{min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:700;font-size:.95rem;padding:6px 10px}
+  .linkbtn{background:none;border:0;color:var(--primary);font-weight:700;font-size:.9rem;padding:6px 2px;text-decoration:underline}
 
-  label.field{
-    display:block;
-    font-size:.85rem;
-    color:var(--ink-soft);
-    margin-bottom:6px;
-  }
-  input[type=text]{
-    width:100%;
-    padding:11px 13px;
-    border-radius:10px;
-    border:1.5px solid var(--line);
-    background:var(--bg);
-    color:var(--ink);
-    font-family:'Tajawal',sans-serif;
-    font-size:.98rem;
-  }
-  input[type=text]:focus{outline:2px solid var(--primary);outline-offset:1px;}
+  .drop{border:2.5px dashed var(--line);border-radius:14px;padding:22px 14px;text-align:center;color:var(--ink-soft)}
+  .drop.drag{border-color:var(--primary);background:var(--sand-soft)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+  .chip{background:var(--sand-soft);color:var(--ink);border-radius:999px;padding:4px 12px;font-size:.92rem}
+  .chip b{color:var(--primary)}
 
-  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-  @media (max-width:520px){.row2{grid-template-columns:1fr;}}
+  label.field{display:block;font-size:.9rem;color:var(--ink-soft);margin:10px 0 4px;font-weight:500}
+  input[type=text],textarea{width:100%;padding:12px 13px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-size:16px}
+  textarea{resize:vertical;min-height:120px;line-height:1.7}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  @media (max-width:520px){.grid2{grid-template-columns:1fr}}
+  .wonly{display:none}
+  body.gf .wonly{display:block}
 
-  .drop{
-    border:2px dashed var(--line);
-    border-radius:12px;
-    padding:22px;
-    text-align:center;
-    cursor:pointer;
-    transition:border-color .15s, background .15s;
-    color:var(--ink-soft);
-  }
-  .drop:hover, .drop.drag{
-    border-color:var(--primary);
-    background:var(--sand-soft);
-  }
-  .drop strong{color:var(--primary);}
-  .drop input{display:none;}
-  .filename{
-    margin-top:10px;
-    font-size:.85rem;
-    color:var(--primary);
-    font-weight:700;
-  }
+  details{margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}
+  summary{cursor:pointer;color:var(--primary);font-weight:700;font-size:.95rem;padding:6px 0;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"▸ ";}
+  details[open] summary::before{content:"▾ ";}
 
-  .summary{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    margin-bottom:12px;
-    flex-wrap:wrap;
-    gap:8px;
-  }
-  .summary .count{
-    font-family:'Cairo',sans-serif;
-    font-weight:700;
-    color:var(--ink);
-  }
-  .summary .count b{color:var(--primary);font-size:1.1rem;}
-  .linkbtn{
-    background:none;border:none;
-    color:var(--primary);
-    font-family:'Tajawal',sans-serif;
-    font-size:.85rem;
-    font-weight:700;
-    cursor:pointer;
-    padding:4px 2px;
-  }
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:4px;margin-bottom:14px}
+  .tabs button{min-height:50px;border:0;border-radius:11px;background:transparent;color:var(--ink-soft);font-family:'Cairo',sans-serif;font-weight:800;font-size:1.05rem}
+  .tabs button[aria-pressed="true"]{background:var(--primary);color:var(--primary-ink)}
 
-  ul.contacts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;}
-  ul.contacts li{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    padding:10px 12px;
-    border:1px solid var(--line);
-    border-radius:10px;
-    background:var(--bg);
-  }
-  ul.contacts li.excluded{opacity:.45;}
-  ul.contacts input[type=checkbox]{
-    width:19px;height:19px;
-    accent-color:var(--primary);
-    flex-shrink:0;
-  }
-  .c-info{flex:1;min-width:0;}
-  .c-name{
-    font-weight:700;
-    font-size:.96rem;
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
-  }
-  .c-meta{
-    font-size:.8rem;
-    color:var(--ink-soft);
-    direction:ltr;
-    text-align:right;
-    display:flex;
-    gap:8px;
-    justify-content:flex-start;
-  }
-  .c-meta .note{
-    background:var(--sand-soft);
-    color:var(--clay);
-    padding:1px 7px;
-    border-radius:6px;
-    direction:rtl;
-  }
-  .addone{
-    text-decoration:none;
-    background:var(--sand-soft);
-    color:var(--primary);
-    border:1px solid var(--line);
-    font-size:.78rem;
-    font-weight:700;
-    padding:7px 10px;
-    border-radius:8px;
-    white-space:nowrap;
-    flex-shrink:0;
-  }
-  .addone:active{transform:scale(.97);}
+  .sub{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  .sub h3{margin:0 0 8px;font-family:'Cairo',sans-serif;font-size:1rem}
+  ol.how{margin:0;padding-inline-start:22px;font-size:.95rem}
+  ol.how b{color:var(--primary)}
+  .paste{display:flex;gap:8px}
+  .paste input{flex:1;direction:ltr;text-align:left}
+  .paste button{flex:none}
 
-  .summary .btns{display:flex;gap:6px;align-items:center;}
-  .linkbtn.danger{color:var(--danger);}
-  .delone{
-    background:none;border:1px solid var(--line);
-    color:var(--danger);
-    width:30px;height:30px;border-radius:8px;
-    font-size:1rem;line-height:1;cursor:pointer;flex-shrink:0;
-  }
-  ul.contacts li{flex-wrap:wrap;}
-  .c-info{cursor:pointer;}
-  .c-name{display:flex;align-items:center;gap:6px;}
-  .c-name .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
-  .c-name .chev{font-size:.7rem;color:var(--ink-soft);flex-shrink:0;font-weight:500;}
-  .c-meta{flex-wrap:wrap;}
-  .c-meta .note{white-space:nowrap;}
-  .edit{
-    flex-basis:100%;
-    width:100%;min-width:0;
-    margin-top:8px;
-    display:flex;flex-direction:column;gap:10px;
-  }
-  .grp{
-    background:var(--paper);
-    border:1px solid var(--line);
-    border-radius:14px;
-    overflow:hidden;
-  }
-  .fld{
-    display:flex;align-items:center;gap:10px;
-    padding:0 14px;
-    border-bottom:1px solid var(--line);
-    min-height:46px;
-  }
-  .fld:last-child{border-bottom:none;}
-  .fld label{
-    font-size:.78rem;color:var(--primary);font-weight:700;
-    width:92px;flex-shrink:0;
-  }
-  .fld input,.fld textarea{
-    flex:1;min-width:0;width:100%;
-    border:none;background:transparent;color:var(--ink);
-    font-family:'Tajawal',sans-serif;font-size:.95rem;
-    padding:11px 0;outline:none;
-  }
-  .fld input.ltr{direction:ltr;text-align:right;}
-  .fld textarea{resize:vertical;min-height:60px;}
-  .fld.top{align-items:flex-start;}
-  .fld.top label{padding-top:12px;}
-  .empty{
-    text-align:center;
-    color:var(--ink-soft);
-    padding:30px 10px;
-    font-size:.92rem;
-  }
+  .progress{height:10px;background:var(--line);border-radius:999px;overflow:hidden;margin:6px 0 10px}
+  .progress i{display:block;height:100%;background:var(--wa);width:0;transition:width .3s}
+  .count{font-family:'Cairo',sans-serif;font-weight:700}
+  .count b{color:var(--wa)}
 
-  .actions{display:flex;gap:10px;flex-wrap:wrap;}
-  button.primary{
-    flex:1;
-    min-width:200px;
-    background:var(--primary);
-    color:var(--primary-ink);
-    border:none;
-    border-radius:11px;
-    padding:14px 18px;
-    font-family:'Cairo',sans-serif;
-    font-weight:700;
-    font-size:1rem;
-    cursor:pointer;
-    box-shadow:var(--shadow);
-  }
-  button.primary:active{transform:translateY(1px);}
-  button.primary:disabled{opacity:.5;cursor:not-allowed;}
-  button.primary .sub{
-    display:block;
-    font-family:'Tajawal',sans-serif;
-    font-weight:400;
-    font-size:.76rem;
-    margin-top:2px;
-    opacity:.85;
-  }
+  ul.people{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+  ul.people li{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+  ul.people li.sent{border-color:var(--wa);background:color-mix(in srgb,var(--wa) 9%,var(--paper))}
+  .pn{flex:1;min-width:0}
+  .pn b{display:block;font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pn span{font-size:.8rem;color:var(--ink-soft);direction:ltr;unicode-bidi:isolate}
+  .badge{font-size:.75rem;background:var(--sand-soft);color:var(--clay);border-radius:6px;padding:0 6px;margin-inline-start:4px;direction:rtl;display:inline-block}
+  .send{flex:none;min-height:42px;border-radius:10px;border:0;background:var(--wa);color:#fff;font-weight:700;font-size:.9rem;padding:0 14px}
+  .send.done{background:transparent;color:var(--wa);border:1.5px solid var(--wa)}
+  .gbtn{flex:none;min-height:38px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-weight:700;font-size:.85rem;padding:0 10px}
 
-  .note-box{
-    font-size:.82rem;
-    color:var(--ink-soft);
-    background:var(--sand-soft);
-    border-radius:10px;
-    padding:10px 13px;
-    margin-top:14px;
-  }
+  .preview{white-space:pre-wrap;background:color-mix(in srgb,var(--wa) 9%,var(--bg));border:1px solid color-mix(in srgb,var(--wa) 35%,var(--line));border-radius:14px;padding:14px;font-size:1rem;line-height:1.85;margin-bottom:10px}
 
-  .toast{
-    position:fixed;
-    bottom:22px;left:50%;
-    transform:translateX(-50%) translateY(20px);
-    background:var(--ink);
-    color:var(--bg);
-    padding:11px 20px;
-    border-radius:999px;
-    font-size:.86rem;
-    font-weight:700;
-    opacity:0;
-    pointer-events:none;
-    transition:opacity .2s, transform .2s;
-    z-index:50;
-    white-space:nowrap;
-  }
-  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
-
-  footer{
-    text-align:center;
-    color:var(--ink-soft);
-    font-size:.78rem;
-    margin-top:24px;
-  }
+  .toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:14px;font-size:.95rem;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:92vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  footer{text-align:center;color:var(--ink-soft);font-size:.82rem;margin-top:24px}
+  footer button{margin-top:10px}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <header class="top">
-    <div class="brand">
-      <h1>بطاقات الاتصال</h1>
-      <p>حوّل ملف إكسل لركاب الباص إلى جهات اتصال جاهزة للإضافة على الآيفون</p>
-    </div>
-    <div class="seal">خ</div>
-  </header>
+<header class="top">
+  <div class="seal">خ</div>
+  <div>
+    <h1>مساعد إداري الحافلة</h1>
+    <p>ارفع كشف الباص، والباقي على التطبيق</p>
+  </div>
+</header>
 
-  <div class="card">
-    <h2><span class="n">١</span> بيانات المجموعة</h2>
-    <div class="row2">
-      <div>
-        <label class="field">الشركة (لجميع الأسماء)</label>
-        <input type="text" id="orgName" class="grpIn" value="حملة الخلف" autocomplete="off">
-      </div>
-      <div>
-        <label class="field">اسم الباص / المجموعة</label>
-        <input type="text" id="busName" class="grpIn" value="" placeholder="مثال: باص 3" autocomplete="off">
-      </div>
-      <div>
-        <label class="field">اللقب / البادئة (لجميع الأسماء)</label>
-        <input type="text" id="groupPrefix" class="grpIn" value="" placeholder="مثال: حاج" autocomplete="off">
-      </div>
-      <div>
-        <label class="field">ملاحظة (لجميع الأسماء)</label>
-        <input type="text" id="groupNote" class="grpIn" value="" placeholder="مثال: حج 1447" autocomplete="off">
-      </div>
+<!-- STEP 1 -->
+<section class="card" id="s1">
+  <h2><span class="n" id="n1">١</span> ارفع كشف الباص</h2>
+  <div id="upBox">
+    <p class="desc">ملف الإكسل الذي يصلك من الإدارة لحافلتك.</p>
+    <div class="drop" id="drop">
+      <button class="big" id="pickBtn" type="button">اختر ملف الإكسل<small>من الملفات أو من مرفقات الواتساب</small></button>
     </div>
-    <div class="note-box" style="margin-top:12px;">
-      ما تكتبه هنا يُطبَّق على كل الأسماء تلقائياً. البيانات الخاصة لكل شخص (الاسم والجوال وملاحظته) تبقى له.
-      إذا كتبت لقباً أو شركة داخل اسم شخص معيّن، تُستخدم بدل العامة له وحده، والملاحظة العامة تُضاف قبل ملاحظته الخاصة.
-    </div>
+    <details>
+      <summary>الكشف وصلني على الواتساب، كيف أختاره؟</summary>
+      <ol class="how">
+        <li><b>آيفون:</b> افتح الملف في الواتساب ← زر المشاركة ← <b>حفظ في الملفات</b>. ارجع هنا واضغط «اختر ملف الإكسل» ← <b>تصفح</b> ← اختر الملف.</li>
+        <li><b>أندرويد:</b> اضغط «اختر ملف الإكسل» ← <b>الأخيرة</b> أو <b>التنزيلات</b> وستجد الملف. إذا لم يظهر: افتحه في الواتساب ← النقاط الثلاث ← <b>حفظ</b>، ثم أعد المحاولة.</li>
+      </ol>
+    </details>
+  </div>
+  <input type="file" id="file" accept=".xlsx,.xls,.csv" hidden>
+  <div id="sheetPick" hidden>
+    <p class="desc">الملف فيه أكثر من كشف. اختر كشف حافلتك:</p>
+    <div id="sheetBtns" style="display:grid;gap:8px"></div>
+  </div>
+  <div id="loaded" hidden>
+    <div class="chips" id="chips"></div>
+    <details>
+      <summary>مراجعة الأسماء (اضغط على «رجل/امرأة» للتصحيح)</summary>
+      <ul class="people" id="reviewList"></ul>
+    </details>
+    <details>
+      <summary>تعديل اسم الرحلة ورقم الحافلة</summary>
+      <div class="grid2">
+        <div><label class="field" for="trip">اسم الرحلة</label><input type="text" id="trip" class="cfg" autocomplete="off"></div>
+        <div><label class="field" for="bus">رقم الحافلة</label><input type="text" id="bus" class="cfg" inputmode="numeric" autocomplete="off"></div>
+      </div>
+    </details>
+    <div class="row"><button class="sm" id="changeFile" type="button">تغيير الملف</button><span></span></div>
+  </div>
+</section>
+
+<!-- STEP 2 -->
+<section class="card locked" id="s2">
+  <h2><span class="n" id="n2">٢</span> احفظ الأرقام في جوالك</h2>
+  <p class="desc">تُحفظ الأسماء ومعها رمز يميّزها، حتى تبحث عنها بسهولة وتحذفها بعد الرحلة.</p>
+  <label class="field" for="tag">الرمز قبل الأسماء</label>
+  <input type="text" id="tag" class="cfg" autocomplete="off" placeholder="مثال: ب11">
+  <p class="desc" style="margin:6px 0 12px">مثال: <b id="tagEx"></b></p>
+  <button class="big" id="vcfAll" type="button">حفظ كل الأرقام<small id="vcfAllSub"></small></button>
+  <div class="row"><button class="sm" id="vcfM" type="button">الرجال فقط</button><button class="sm" id="vcfF" type="button">النساء فقط</button></div>
+  <details>
+    <summary>كيف أكمل الحفظ؟</summary>
+    <ol class="how">
+      <li><b>آيفون:</b> بعد التنزيل افتح الملف، ثم اضغط «إضافة كل جهات الاتصال».</li>
+      <li><b>أندرويد:</b> افتح الملف من الإشعار أو من «التنزيلات»، واختر تطبيق «جهات الاتصال» ثم «استيراد».</li>
+      <li>للحذف بعد الرحلة: ابحث في جهات الاتصال عن الرمز، وستظهر كل أسماء الحافلة.</li>
+    </ol>
+  </details>
+</section>
+
+<!-- STEP 3 -->
+<section class="card locked" id="s3">
+  <h2><span class="n" id="n3">٣</span> قروب الواتساب</h2>
+  <div class="tabs" id="gTabs">
+    <button type="button" data-g="m" aria-pressed="true">قروب الرجال</button>
+    <button type="button" data-g="f" aria-pressed="false">قروب النساء</button>
   </div>
 
-  <div class="card">
-    <h2><span class="n">٢</span> ملف الإكسل</h2>
-    <div class="drop" id="dropZone">
-      <div>📄 اسحب ملف الإكسل هنا أو <strong>اضغط للاختيار</strong></div>
-      <div style="font-size:.78rem;margin-top:4px;">أعمدة الاسم ورقم الجوال يتم التعرف عليها تلقائياً — اضغط على أي اسم لتعديل حقوله</div>
-      <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" autocomplete="off">
-      <div class="filename" id="fileNameLabel"></div>
-    </div>
+  <div class="sub">
+    <h3>أ. أنشئ القروب وانسخ رابط الدعوة</h3>
+    <ol class="how">
+      <li>في واتساب: <b>مجموعة جديدة</b> ← أضف شخصًا واحدًا ← اكتب الاسم: <b id="gName"></b> ← <b>إنشاء</b>.</li>
+      <li>افتح القروب ← اضغط اسمه في الأعلى ← <b>دعوة عبر رابط</b> ← <b>نسخ الرابط</b>.</li>
+    </ol>
+    <div class="row" style="grid-template-columns:1fr"><button class="sm" id="copyGName" type="button">نسخ اسم القروب</button></div>
   </div>
 
-  <div class="card">
-    <div class="summary">
-      <div class="count">عدد جهات الاتصال: <b id="countNum">0</b></div>
-      <div class="btns"><button class="linkbtn" id="toggleAll">إلغاء تحديد الكل</button><button class="linkbtn danger" id="clearAll">🗑 مسح القائمة</button></div>
-    </div>
-    <ul class="contacts" id="contactsList"></ul>
-    <div class="empty" id="emptyState" style="display:none;">لا توجد بيانات بعد — ارفع ملف إكسل ليظهر هنا.</div>
+  <div class="sub">
+    <h3>ب. الصق رابط الدعوة هنا</h3>
+    <div class="paste"><input type="text" id="link" placeholder="https://chat.whatsapp.com/..." autocomplete="off" inputmode="url"><button class="sm" id="pasteBtn" type="button">لصق</button></div>
   </div>
 
-  <div class="card">
-    <h2><span class="n">٣</span> التصدير إلى الآيفون</h2>
-    <div class="actions">
-      <button class="primary" id="exportAll">
-        تنزيل بطاقة واحدة تضم الكل
-        <span class="sub">ملف vcf واحد — عند فتحه يعرض "إضافة كل جهات الاتصال"</span>
-      </button>
-    </div>
-    <div class="note-box">
-      بعد التنزيل، افتح الملف من تطبيق <b>الملفات</b> أو من المرفق في البريد/واتساب — سيعرض الآيفون شاشة "إضافة جهات الاتصال" مباشرة. يمكنك أيضاً إضافة أي شخص منفرداً بالضغط على زر "إضافة" بجانب اسمه في القائمة أعلاه.
-    </div>
+  <div class="sub">
+    <h3>ج. أرسل الدعوة للجميع</h3>
+    <div class="count">أُرسلت: <b id="sentN">0</b> من <span id="totN">0</span></div>
+    <div class="progress"><i id="bar"></i></div>
+    <button class="big wa" id="nextBtn" type="button">أرسل للتالي<small id="nextName"></small></button>
+    <p class="desc" style="margin:8px 0 0">يفتح واتساب برسالة جاهزة، اضغط إرسال ثم ارجع هنا واضغط «أرسل للتالي» مرة أخرى.</p>
+    <details>
+      <summary>القائمة كاملة</summary>
+      <ul class="people" id="sendList"></ul>
+      <div class="row"><button class="sm" id="resetSent" type="button">إعادة كل الحالات</button><span></span></div>
+    </details>
+    <details>
+      <summary>تعديل نص رسالة الدعوة</summary>
+      <textarea id="inviteTxt" rows="8"></textarea>
+      <p class="desc" style="margin:6px 0 0"><b>[الاسم]</b> يُستبدل بالاسم الأول لكل شخص. <button class="linkbtn" id="resetInvite" type="button">إرجاع النص المقترح</button></p>
+    </details>
   </div>
+</section>
 
-  <footer>يعمل هذا التطبيق بالكامل داخل متصفحك — لا تُرفع أي بيانات إلى الإنترنت</footer>
+<!-- STEP 4 -->
+<section class="card locked" id="s4">
+  <h2><span class="n" id="n4">٤</span> رسالة الترحيب بعد اكتمال القروب</h2>
+  <p class="desc">بعد انضمام الجميع، انسخها والصقها في القروب.</p>
+  <div class="preview" id="welcome"></div>
+  <div class="row" style="margin-top:0"><button class="big" id="copyWelcome" type="button">نسخ</button><button class="big wa" id="sendWelcome" type="button">فتح في واتساب</button></div>
+  <details>
+    <summary>تعديل أسماء طاقم الحافلة</summary>
+    <div class="grid2">
+      <div><label class="field" for="admin">إداري الحافلة</label><input type="text" id="admin" class="cfg" autocomplete="off" placeholder="مثال: عيسى حبيب الخلف (بو مهدي)"></div>
+      <div><label class="field" for="sheikh">الشيخ المرافق</label><input type="text" id="sheikh" class="cfg" autocomplete="off" placeholder="مثال: الشيخ مرتضى العبد الكريم"></div>
+      <div><label class="field" for="cadre">الكادر</label><input type="text" id="cadre" class="cfg" autocomplete="off" placeholder="مثال: يوسف سعيد الخلف"></div>
+      <div class="wonly"><label class="field" for="guide">المرشدة</label><input type="text" id="guide" class="cfg" autocomplete="off" placeholder="مثال: المعلمة أم محمد الهلال"></div>
+      <div class="wonly"><label class="field" for="supervisor">المشرفة النسائية</label><input type="text" id="supervisor" class="cfg" autocomplete="off" placeholder="مثال: فداء الهلال"></div>
+    </div>
+    <p class="desc" style="margin:8px 0 0">تُملأ تلقائيًا من الكشف إذا كان الطاقم مكتوبًا فيه، وتبقى محفوظة للرحلات القادمة.</p>
+  </details>
+</section>
+
+<section class="card" id="homeTip">
+  <h2>اجعله تطبيقًا على شاشة جوالك</h2>
+  <ol class="how">
+    <li><b>آيفون:</b> افتح الرابط في <b>Safari</b> ← زر المشاركة ⬆️ ← <b>إضافة إلى الشاشة الرئيسية</b>.</li>
+    <li><b>أندرويد:</b> افتح الرابط في <b>Chrome</b> ← النقاط الثلاث ⋮ ← <b>إضافة إلى الشاشة الرئيسية</b>.</li>
+    <li>إذا فتحت الرابط من داخل الواتساب، اختر «فتح في المتصفح» أولًا، حتى تُحفظ بياناتك.</li>
+  </ol>
+  <div class="row" style="grid-template-columns:1fr"><button class="sm" id="hideTip" type="button">فهمت، أخفِ هذه الرسالة</button></div>
+</section>
+
+<footer>
+  يعمل التطبيق داخل جوالك فقط، ولا تُرفع أي بيانات إلى الإنترنت.
+  <br><button class="sm" id="newTrip" type="button">بدء رحلة جديدة (مسح الكشف الحالي)</button>
+</footer>
 </div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<div class="toast" id="toast"></div>
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
+{
+const MALE = new Set(["أحمد", "أكرم", "أمير", "أنور", "أيمن", "إبراهيم", "ابراهيم", "احمد", "اكرم", "الحر", "الحسن", "الياس", "امير", "انور", "ايمن", "باسل", "باسم", "باقر", "بدر", "بسام", "بشير", "بهاء", "تركي", "تقي", "توفيق", "ثامر", "جابر", "جاسم", "جعفر", "جلال", "جمال", "جمعه", "جميل", "جواد", "حاتم", "حازم", "حافظ", "حامد", "حبيب", "حجي", "حسام", "حسن", "حسين", "حكيم", "حمد", "حمزة", "حمزه", "حميد", "حيدر", "خالد", "خضر", "خلف", "خليل", "رائد", "رضا", "رضوان", "رضي", "رمزي", "رياض", "زاهر", "زايد", "زكريا", "زكي", "زهير", "زياد", "سامي", "سجاد", "سعد", "سعيد", "سلمان", "سمير", "سيد", "سيف", "شاكر", "شبر", "شوقي", "صادق", "صالح", "صبري", "صلاح", "ضياء", "طالب", "طاهر", "طلال", "عادل", "عارف", "عاطف", "عامر", "عان", "عباس", "عبود", "عدنان", "عزيز", "عقيل", "علاء", "علي", "عماد", "عمار", "عمر", "عمران", "عيسى", "غازي", "فؤاد", "فارس", "فاضل", "فراس", "فهد", "فوزي", "فيصل", "قاسم", "قصي", "كاظم", "كامل", "كرار", "كمال", "كميل", "كيان", "لؤي", "مؤمل", "مؤمن", "ماجد", "مالك", "ماهر", "مجتبى", "محسن", "محمد", "محمود", "مختار", "مراد", "مرتضى", "مسعود", "مسلم", "مشعل", "مصطفى", "معتز", "مكي", "ملهم", "منتظر", "منذر", "منصور", "منير", "مهدي", "مهند", "موسى", "ميثم", "ناجي", "نادر", "ناصر", "نبيل", "نزار", "نضال", "نعيم", "نقي", "نواف", "نوح", "هادي", "هاني", "هشام", "هيثم", "وائل", "وحيد", "وسام", "وليد", "ياسر", "ياسين", "يحيى", "يعقوب", "يوسف", "يونس"]);
+const KEY = 'khalaf-bus-assistant-v1';
+const TEAM = ['admin','sheikh','cadre','guide','supervisor'];
+const $ = id => document.getElementById(id);
+const S = {trip:'', bus:'', busLabel:'', tag:'', people:[], links:{m:'',f:''}, g:'m', invite:{m:'',f:''}, team:{}, file:''};
+let pendingWB = null, pendingName = '';
 
-let contacts = []; // {id, name, phone, note, include}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2800)}
+function save(){try{localStorage.setItem(KEY, JSON.stringify(S))}catch(e){}}
+function load(){try{Object.assign(S, JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){} S.links=S.links||{m:'',f:''}; S.invite=S.invite||{m:'',f:''}; S.team=S.team||{}}
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+const AR = s => String(s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+function clean(s){return AR(String(s||'')).replace(/[\u200e\u200f\u202a-\u202e]/g,'').replace(/\s+/g,' ').trim()}
 
-function normalizePhone(raw){
-  if(raw===null || raw===undefined) return '';
-  let s = String(raw).trim();
-  s = s.replace(/[^\d+]/g,'');
-  if(s.startsWith('+966')) return s;
-  if(s.startsWith('00966')) return '+966'+s.slice(5);
-  if(s.startsWith('966')) return '+'+s;
-  if(s.startsWith('0') && s.length>=9) return '+966'+s.slice(1);
-  if(s.length===9 && s[0]==='5') return '+966'+s;
-  if(s.length>=8) return s.startsWith('+')?s:'+'+s;
-  return s;
+/* ---------- reading the Excel ---------- */
+function localPhone(raw){
+  let d = AR(String(raw||'')).replace(/\D/g,'');
+  if(d.startsWith('00966')) d = d.slice(5); else if(d.startsWith('966')) d = d.slice(3);
+  if(d.length === 9 && d[0] === '5') d = '0' + d;
+  return d;
 }
-
-function looksLikePhone(str){
-  const digits = String(str).replace(/[^\d]/g,'');
-  return digits.length>=8 && digits.length<=13;
+function intlPhone(p){const d = localPhone(p); return d.startsWith('05') && d.length === 10 ? '966' + d.slice(1) : d}
+function genderOf(name){
+  const f = name.split(' ')[0];
+  if(/^(عبد|ابو|أبو|بو)/.test(f)) return 'm';
+  return MALE.has(f) ? 'm' : 'f';
 }
-function looksLikeName(str){
-  return /[A-Za-zء-ي]/.test(str) && !looksLikePhone(str);
+const ROLE = [[/شيوخ|الشيخ/, 'sheikh'], [/إدار|ادار/, 'admin'], [/كادرات|المشرفة/, 'supervisor'], [/كوادر|كادر/, 'cadre'], [/مرشد/, 'guide'], [/ضيوف|ضيف/, 'guest']];
+function roleOf(t){for(const [re, r] of ROLE) if(re.test(t)) return r; return ''}
+const TITLES = /^(ش|الشيخ|الشيبخ|شيخ|السيد|سيد|الحاج|الحاجة|حاج|حاجة|المرشدة|المعلمة|الأستاذ|الاستاذ|الأستاذة|الاستاذة|د\.?|الدكتور|الدكتورة|م\.)$/;
+function splitName(n){
+  let w = n.split(' ').filter(Boolean), j = [];
+  while(w.length > 1 && TITLES.test(w[0])) w.shift();
+  for(let i = 0; i < w.length; i++){ if(/^(عبد|ابو|أبو|بو)$/.test(w[i]) && i + 1 < w.length){ j.push(w[i] + ' ' + w[i+1]); i++ } else j.push(w[i]) }
+  if(j.length === 1) return {first:j[0], middle:'', last:''};
+  return {first:j[0], middle:j.slice(1, -1).join(' '), last:j[j.length - 1]};
 }
-
-const PREFIXES = ['الشيخ','شيخ','السيد','سيد','الحاج','حاج','الدكتور','دكتور','د.','د','المهندس','م.','الأستاذ','الاستاذ','أ.'];
-
-function splitName(full){
-  let s = String(full||'').replace(/\s+/g,' ').trim();
-  const extras = [];
-  // text in brackets goes to notes: "علي الخلف (الكوادر)"
-  s = s.replace(/[\(\[（]([^\)\]）]*)[\)\]）]/g, (m,inner)=>{ if(inner.trim()) extras.push(inner.trim()); return ' '; })
-       .replace(/\s+/g,' ').trim();
-  let words = s.split(' ').filter(Boolean);
-  let prefix = '';
-  while(words.length>1 && PREFIXES.includes(words[0])){ prefix += (prefix?' ':'') + words.shift(); }
-  // keep compound names together: "عبد الله" -> "عبد الله"
-  const joined = [];
-  for(let i=0;i<words.length;i++){
-    const w = words[i];
-    if((w==='عبد' || w==='أبو' || w==='ابو' || w==='بو') && i+1<words.length){ joined.push(w+' '+words[i+1]); i++; }
-    else joined.push(w);
+function readSheet(ws){
+  const rows = XLSX.utils.sheet_to_json(ws, {header:1, raw:false, defval:''}).map(r => r.map(c => clean(c)));
+  let trip = '', busLabel = '';
+  for(const r of rows.slice(0, 8)) for(const c of r){
+    if(!trip && /اسم الرحلة/.test(c)) trip = c.split(/[:：]/).slice(1).join(':').trim();
+    if(!busLabel && /رقم المركبة/.test(c)) busLabel = c.split(/[:：]/).slice(1).join(':').trim();
   }
-  words = joined;
-  let first='', middle='', last='';
-  if(words.length===1){ first = words[0]; }
-  else if(words.length===2){ first = words[0]; last = words[1]; }
-  else if(words.length>=3){ first = words[0]; last = words[words.length-1]; middle = words.slice(1,-1).join(' '); }
-  return {prefix, first, middle, last, extras};
-}
-
-function gv(id){ return (document.getElementById(id).value||'').trim(); }
-function effPrefix(c){ return (c.prefix||'').trim() || gv('groupPrefix'); }
-function effCompany(c){ return (c.company||'').trim() || gv('orgName'); }
-function effNote(c){ return [gv('groupNote'), (c.note||'').trim()].filter(Boolean).join(' — '); }
-function displayName(c){
-  const n = [effPrefix(c), c.first, c.middle, c.last].filter(Boolean).join(' ');
-  return n || 'بدون اسم';
-}
-
-function parseRows(rows){
-  const out = [];
-  let idc = 1;
-  for(const row of rows){
-    const cells = row.map(c=> (c===null||c===undefined)?'':String(c).trim()).filter(c=>c!=='');
-    if(cells.length===0) continue;
-    const phoneIdx = cells.findIndex(looksLikePhone);
-    if(phoneIdx === -1) continue; // header row
-    const phone = normalizePhone(cells[phoneIdx]);
-    let name = '', bestLen = -1;
-    cells.forEach((c,i)=>{
-      if(i===phoneIdx) return;
-      if(looksLikeName(c) && c.length>bestLen){ bestLen = c.length; name = c; }
-    });
-    const notes = [];
-    cells.forEach((c,i)=>{ if(i!==phoneIdx && c!==name) notes.push(c); });
-    const n = splitName(name);
-    out.push({
-      id: idc++,
-      prefix: n.prefix, first: n.first, middle: n.middle, last: n.last,
-      company: '',
-      phone,
-      note: [...n.extras, ...notes].join(' — '),
-      include: true
+  busLabel = busLabel.split(/\n| {2,}/)[0].trim();
+  let h = rows.findIndex(r => r.some(c => c === 'الاسم' || /^اسم/.test(c) && !/السائق|الرحلة/.test(c)) && r.some(c => /جوال|هاتف|موبايل/.test(c)));
+  let nameC = -1, phoneC = -1, seatC = -1;
+  if(h >= 0){
+    rows[h].forEach((c, i) => {
+      if(nameC < 0 && (c === 'الاسم' || /^اسم/.test(c))) nameC = i;
+      if(phoneC < 0 && /جوال|هاتف|موبايل/.test(c)) phoneC = i;
+      if(seatC < 0 && /مقعد/.test(c)) seatC = i;
     });
   }
-  return out;
+  const seen = new Map(), out = [];
+  const body = h >= 0 ? rows.slice(h + 1) : rows;
+  for(const r of body){
+    if(h >= 0 && r.some(c => /اسم السائق/.test(c))) break;
+    let name, phone, seat = '';
+    if(h >= 0){ name = r[nameC] || ''; phone = r[phoneC] || ''; seat = seatC >= 0 ? r[seatC] || '' : '';
+      if(!name){ if(out.length) break; else continue } }
+    else {
+      const pi = r.findIndex(c => { const d = c.replace(/\D/g,''); return d.length >= 9 && d.length <= 13 });
+      if(pi < 0) continue; phone = r[pi];
+      name = r.filter((c, i) => i !== pi && /[\u0600-\u06FFA-Za-z]/.test(c)).sort((a, b) => b.length - a.length)[0] || '';
+      if(!name) continue;
+    }
+    if(/إضافي|اضافي/.test(seat)) continue;
+    let role = '', tagTxt = '';
+    name = name.replace(/[\(\[（]([^\)\]）]*)[\)\]）]/g, (m, t) => { tagTxt += ' ' + t; return ' ' }).replace(/\s+/g,' ').trim();
+    role = roleOf(tagTxt);
+    const p = localPhone(phone);
+    const key = p || name;
+    if(seen.has(key)) continue;
+    seen.set(key, 1);
+    let g = genderOf(name);
+    if(role === 'sheikh' || role === 'admin' || role === 'cadre') g = 'm';
+    if(role === 'guide' || role === 'supervisor') g = 'f';
+    out.push(Object.assign({id: out.length + 1, name, phone: p, g, role: role === 'guest' ? '' : role, sent:{m:false, f:false}}, splitName(name)));
+  }
+  return {trip, busLabel, people: out};
 }
-
-let openId = null;
-
-const FIELDS = [
-  {grp:1, key:'prefix', label:'اللقب',        ph:'__PREFIX__'},
-  {grp:1, key:'first',  label:'الاسم الأول',   ph:'الاسم الأول'},
-  {grp:1, key:'middle', label:'الاسم الأوسط',  ph:'الاسم الأوسط'},
-  {grp:1, key:'last',   label:'اسم العائلة',   ph:'اسم العائلة'},
-  {grp:1, key:'company',label:'الشركة',        ph:'__ORG__'},
-  {grp:2, key:'phone',  label:'جوال',          ph:'+9665xxxxxxxx', ltr:true},
-  {grp:3, key:'note',   label:'ملاحظات خاصة',  ph:'__NOTE__', area:true},
-];
-
-function editPanel(c){
-  const org = gv('orgName') || 'الشركة';
-  const gp = gv('groupPrefix'), gn = gv('groupNote');
-  const PH = {
-    '__ORG__': org,
-    '__PREFIX__': gp ? `${gp} (عام)` : 'مثال: الشيخ',
-    '__NOTE__': gn ? `تُضاف بعد الملاحظة العامة: «${gn}»` : 'ملاحظات',
+function tidyTrip(t){return t.replace(/\s*[\d٠-٩][\d٠-٩\s\/\-–]*هـ?\s*$/,'').trim()}
+function staffName(p, role){
+  let n = p.name;
+  if(role === 'sheikh'){ n = n.replace(/^(ش|الشيخ|الشيبخ|شيخ)\s+/, ''); n = 'الشيخ ' + n }
+  if(role === 'guide') n = n.replace(/^(المرشدة|مرشدة)\s+/, '');
+  return n;
+}
+function applySheet(ws, fileName){
+  const r = readSheet(ws);
+  if(!r.people.length){ toast('لم أجد أسماء وأرقامًا في هذا الملف'); return }
+  S.file = fileName;
+  S.trip = tidyTrip(r.trip) || S.trip || '';
+  S.busLabel = r.busLabel;
+  const m = (r.busLabel || fileName).match(/\d+/);
+  S.bus = m ? m[0] : '';
+  S.tag = 'ب' + (S.bus || '');
+  S.people = r.people;
+  S.links = {m:'', f:''};
+  for(const role of TEAM){ const p = r.people.find(x => x.role === role); if(p) S.team[role] = staffName(p, role) }
+  save(); fill(); render();
+  toast('تم: ' + r.people.length + ' اسمًا');
+  setTimeout(() => $('s2').scrollIntoView({behavior:'smooth', block:'start'}), 300);
+}
+function handleFile(f){
+  if(!f) return;
+  if(typeof XLSX === 'undefined'){ toast('تأكد من اتصال الإنترنت ثم أعد المحاولة'); return }
+  const rd = new FileReader();
+  rd.onload = e => {
+    try{
+      const wb = XLSX.read(e.target.result, {type:'array'});
+      if(wb.SheetNames.length > 1){
+        const nums = AR(f.name).match(/\d+/g) || [], guess = wb.SheetNames.filter(n => nums.includes((AR(n).match(/\d+/) || [])[0]));
+        if(guess.length === 1){ applySheet(wb.Sheets[guess[0]], f.name); return }
+        pendingWB = wb; pendingName = f.name;
+        $('sheetBtns').innerHTML = wb.SheetNames.map((n, i) => `<button class="big sand" type="button" data-i="${i}">${esc(n)}</button>`).join('');
+        $('sheetPick').hidden = false; $('upBox').hidden = true; return;
+      }
+      applySheet(wb.Sheets[wb.SheetNames[0]], f.name);
+    }catch(err){ toast('تعذّرت قراءة الملف، تأكد أنه ملف إكسل') }
   };
-  const groups = [1,2,3].map(g=>{
-    const rows = FIELDS.filter(f=>f.grp===g).map(f=>{
-      const ph = PH[f.ph] || f.ph;
-      const val = escapeHtml(c[f.key]||'');
-      const input = f.area
-        ? `<textarea data-id="${c.id}" data-key="${f.key}" placeholder="${escapeHtml(ph)}">${val}</textarea>`
-        : `<input type="${f.key==='phone'?'tel':'text'}" ${f.ltr?'class="ltr"':''} data-id="${c.id}" data-key="${f.key}" value="${val}" placeholder="${escapeHtml(ph)}" autocomplete="off">`;
-      return `<div class="fld ${f.area?'top':''}"><label>${f.label}</label>${input}</div>`;
-    }).join('');
-    return `<div class="grp">${rows}</div>`;
-  }).join('');
-  return `<div class="edit">${groups}</div>`;
+  rd.readAsArrayBuffer(f);
 }
 
+/* ---------- contacts file ---------- */
+function vEsc(s){return String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n')}
+function vcard(p){
+  const tag = S.tag.trim(), ph = intlPhone(p.phone);
+  const L = ['BEGIN:VCARD','VERSION:3.0',
+    `N:${vEsc(p.last)};${vEsc(p.first)};${vEsc(p.middle)};${vEsc(tag)};`,
+    `FN:${vEsc((tag ? tag + ' ' : '') + p.name)}`,
+    `ORG:حملة الخلف;${vEsc('حافلة ' + S.bus)}`];
+  if(ph) L.push(`TEL;type=CELL;type=VOICE;type=pref:+${ph}`);
+  L.push(`NOTE:${vEsc([S.trip, 'حافلة ' + S.bus, p.g === 'm' ? 'رجال' : 'نساء'].filter(Boolean).join(' - '))}`);
+  L.push('END:VCARD');
+  return L.join('\r\n');
+}
+function downloadVcf(list, label){
+  list = list.filter(p => p.phone);
+  if(!list.length){ toast('لا توجد أرقام'); return }
+  const blob = new Blob([list.map(vcard).join('\r\n') + '\r\n'], {type:'text/vcard;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = ('حافلة ' + S.bus + ' ' + label).trim().replace(/[\\/:*?"<>|]/g,'') + '.vcf';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  toast('تم تنزيل ' + list.length + ' رقمًا، افتح الملف لإضافتها');
+  $('n2').textContent = '✓'; $('n2').classList.add('ok');
+}
+
+/* ---------- messages ---------- */
+function v(id){return ($(id).value || '').trim()}
+function groupName(g){return 'حافلة ' + (S.bus || '') + (g === 'f' ? ' نساء' : ' رجال') + ' - حملة الخلف'}
+function tripPart(){return (S.trip ? 'ضمن رحلة ' + S.trip + ' ' : '') + 'مع حملة الخلف للحج والعمرة'}
+function inviteDefault(g){
+  const grp = 'قروب حافلة ' + S.bus + (g === 'f' ? ' نساء' : ' رجال');
+  return g === 'f'
+    ? ['السلام عليكِ ورحمة الله وبركاته', 'حيّاكِ الله أختي [الاسم] 🌿', '', 'يسعدنا انضمامكِ إلى ' + grp + ' ' + tripPart() + '.', 'سيكون القروب مرجعكِ لمواعيد التحرك والتنبيهات المهمة طوال الرحلة، تقبّل الله منكِ وجعلها عمرةً مباركة.', '', 'تفضّلي بالانضمام من الرابط:'].join('\n')
+    : ['السلام عليكم ورحمة الله وبركاته', 'حيّاك الله أخي [الاسم] 🌿', '', 'يسعدنا انضمامك إلى ' + grp + ' ' + tripPart() + '.', 'سيكون القروب مرجعك لمواعيد التحرك والتنبيهات المهمة طوال الرحلة، تقبّل الله منك وجعلها عمرةً مباركة.', '', 'تفضّل بالانضمام من الرابط:'].join('\n');
+}
+function inviteText(g){return S.invite[g] || inviteDefault(g)}
+function welcome(g){
+  const f = g === 'f';
+  const team = [['إداري الحافلة', v('admin')], ['الشيخ المرافق', v('sheikh')], ['الكادر', v('cadre')]];
+  if(f) team.push(['المرشدة', v('guide')], ['المشرفة النسائية', v('supervisor')]);
+  const lines = team.filter(t => t[1]).map(t => '▫️ ' + t[0] + ': ' + t[1]);
+  const grp = 'قروب حافلة ' + S.bus + (f ? ' نساء' : ' رجال');
+  const out = ['بسم الله الرحمن الرحيم', f ? 'السلام عليكنّ ورحمة الله وبركاته' : 'السلام عليكم ورحمة الله وبركاته', '',
+    (f ? 'أهلًا وسهلًا بضيفات الرحمن في ' : 'أهلًا وسهلًا بضيوف الرحمن في ') + grp + ' ' + tripPart() + '.',
+    f ? 'نسأل الله أن يكتب لنا ولكنّ عمرةً مقبولة وسعيًا مشكورًا، وأن يُسهّل طريقنا ذهابًا وإيابًا.' : 'نسأل الله أن يكتب لنا ولكم عمرةً مقبولة وسعيًا مشكورًا، وأن يُسهّل طريقنا ذهابًا وإيابًا.'];
+  if(lines.length) out.push('', f ? '🚌 فريق حافلتكنّ:' : '🚌 فريق حافلتكم:', ...lines);
+  return out.join('\n');
+}
+
+/* ---------- group members ---------- */
+function members(g){
+  // pilgrims of that side, plus bus staff: the sheikh in both groups, the cadre in the men's, the female staff in the women's
+  return S.people.filter(p => {
+    if(!p.role) return p.g === g;
+    if(p.role === 'admin') return false; // the bus admin is the one sending the invites
+    if(p.role === 'sheikh') return true;
+    if(p.role === 'cadre') return g === 'm';
+    return g === 'f';
+  });
+}
+const ROLE_AR = {sheikh:'الشيخ', admin:'إدارة', cadre:'كادر', guide:'مرشدة', supervisor:'مشرفة'};
+function sendTo(p){
+  const link = $('link').value.trim();
+  if(!/^https:\/\/chat\.whatsapp\.com\//i.test(link)){ toast('الصق رابط دعوة القروب أولًا (الخطوة ب)'); $('link').focus(); return }
+  if(!p.phone){ toast('لا يوجد رقم لـ ' + p.name); return }
+  const msg = inviteText(S.g).replace(/\[الاسم\]/g, p.first || p.name).trim() + '\n' + link;
+  location.href = 'https://wa.me/' + intlPhone(p.phone) + '?text=' + encodeURIComponent(msg);
+  p.sent[S.g] = true; save(); setTimeout(render, 300);
+}
+
+/* ---------- render ---------- */
+function fill(){
+  $('trip').value = S.trip || ''; $('bus').value = S.bus || ''; $('tag').value = S.tag || '';
+  TEAM.forEach(k => $(k).value = S.team[k] || '');
+  $('link').value = S.links[S.g] || '';
+  $('inviteTxt').value = inviteText(S.g);
+}
 function render(){
-  const list = document.getElementById('contactsList');
-  const empty = document.getElementById('emptyState');
-  list.innerHTML = '';
-  if(contacts.length===0){
-    empty.style.display = 'block';
-  } else {
-    empty.style.display = 'none';
-    contacts.forEach(c=>{
-      const li = document.createElement('li');
-      if(!c.include) li.classList.add('excluded');
-      const isOpen = openId===c.id;
-      li.innerHTML = `
-        <input type="checkbox" ${c.include?'checked':''} data-id="${c.id}" class="incl">
-        <div class="c-info" data-id="${c.id}">
-          <div class="c-name"><span class="nm">${escapeHtml(displayName(c))}</span><span class="chev">${isOpen?'▲ إغلاق':'▼ تعديل'}</span></div>
-          <div class="c-meta"><span class="ph">${escapeHtml(c.phone||'—')}</span>${effNote(c)?`<span class="note">${escapeHtml(effNote(c))}</span>`:''}</div>
-        </div>
-        <a class="addone" data-id="${c.id}" href="#">إضافة</a>
-        <button class="delone" data-id="${c.id}" title="حذف">✕</button>
-        ${isOpen?editPanel(c):''}
-      `;
-      list.appendChild(li);
-    });
-  }
-  document.getElementById('countNum').textContent = contacts.filter(c=>c.include).length;
-  document.querySelector('.summary .btns').style.display = contacts.length ? 'flex' : 'none';
-
-  list.querySelectorAll('.incl').forEach(cb=>{
-    cb.addEventListener('change', e=>{
-      const c = contacts.find(x=>x.id===Number(e.target.dataset.id));
-      if(c){ c.include = e.target.checked; render(); }
-    });
-  });
-  list.querySelectorAll('.c-info').forEach(el=>{
-    el.addEventListener('click', e=>{
-      const id = Number(e.currentTarget.dataset.id);
-      openId = (openId===id) ? null : id;
-      render();
-    });
-  });
-  list.querySelectorAll('.edit input, .edit textarea').forEach(inp=>{
-    inp.addEventListener('input', e=>{
-      const c = contacts.find(x=>x.id===Number(e.target.dataset.id));
-      if(!c) return;
-      c[e.target.dataset.key] = e.target.value;
-      // update the summary line without losing focus
-      const li = e.target.closest('li');
-      li.querySelector('.nm').textContent = displayName(c);
-      li.querySelector('.ph').textContent = c.phone || '—';
-    });
-  });
-  list.querySelectorAll('.delone').forEach(b=>{
-    b.addEventListener('click', e=>{
-      const id = Number(e.currentTarget.dataset.id);
-      contacts = contacts.filter(x=>x.id!==id);
-      if(openId===id) openId = null;
-      render();
-    });
-  });
-  list.querySelectorAll('.addone').forEach(a=>{
-    a.addEventListener('click', e=>{
-      e.preventDefault();
-      const c = contacts.find(x=>x.id===Number(e.currentTarget.dataset.id));
-      if(c) downloadSingle(c);
-    });
-  });
+  const has = S.people.length > 0;
+  $('upBox').hidden = has || !$('sheetPick').hidden; $('loaded').hidden = !has;
+  ['s2','s3','s4'].forEach(id => $(id).classList.toggle('locked', !has));
+  document.body.classList.toggle('gf', S.g === 'f');
+  $('n1').textContent = has ? '✓' : '١'; $('n1').classList.toggle('ok', has);
+  if(!has) return;
+  const men = S.people.filter(p => !p.role && p.g === 'm').length, women = S.people.filter(p => !p.role && p.g === 'f').length, staff = S.people.filter(p => p.role).length;
+  $('chips').innerHTML = [
+    S.trip && `<span class="chip">${esc(S.trip)}</span>`,
+    `<span class="chip">حافلة <b>${esc(S.bus || '؟')}</b></span>`,
+    `<span class="chip">رجال <b>${men}</b></span>`,
+    `<span class="chip">نساء <b>${women}</b></span>`,
+    staff && `<span class="chip">طاقم <b>${staff}</b></span>`].filter(Boolean).join('');
+  $('reviewList').innerHTML = S.people.map(p => `<li><div class="pn"><b>${esc(p.name)}${p.role ? `<span class="badge">${ROLE_AR[p.role]}</span>` : ''}</b><span>${esc(p.phone || 'بدون رقم')}</span></div><button class="gbtn" type="button" data-id="${p.id}">${p.g === 'm' ? 'رجل' : 'امرأة'}</button></li>`).join('');
+  const withPhone = S.people.filter(p => p.phone).length;
+  $('vcfAllSub').textContent = withPhone + ' رقمًا في ملف واحد';
+  $('tagEx').textContent = (S.tag ? S.tag + ' ' : '') + (S.people[0] ? S.people[0].name : '');
+  $('gTabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.g === S.g)));
+  $('gName').textContent = groupName(S.g);
+  const list = members(S.g), sent = list.filter(p => p.sent[S.g]).length;
+  $('sentN').textContent = sent; $('totN').textContent = list.length;
+  $('bar').style.width = list.length ? (sent / list.length * 100) + '%' : '0';
+  const next = list.find(p => !p.sent[S.g] && p.phone);
+  $('nextBtn').disabled = !next;
+  $('nextName').textContent = next ? next.name : 'اكتمل الإرسال للجميع ✓';
+  $('n3').textContent = list.length && sent === list.length ? '✓' : '٣'; $('n3').classList.toggle('ok', list.length && sent === list.length);
+  $('sendList').innerHTML = list.map(p => `<li class="${p.sent[S.g] ? 'sent' : ''}"><div class="pn"><b>${esc(p.name)}${p.role ? `<span class="badge">${ROLE_AR[p.role]}</span>` : ''}</b><span>${esc(p.phone || 'بدون رقم')}</span></div><button class="send ${p.sent[S.g] ? 'done' : ''}" type="button" data-id="${p.id}">${p.sent[S.g] ? 'أُرسلت ✓' : 'إرسال'}</button></li>`).join('');
+  $('welcome').textContent = welcome(S.g);
 }
 
-function escapeHtml(s){
-  return String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+/* ---------- events ---------- */
+$('pickBtn').onclick = () => { $('file').value = ''; $('file').click() };
+$('changeFile').onclick = () => { $('file').value = ''; $('file').click() };
+$('file').onchange = e => handleFile(e.target.files[0]);
+const dz = $('drop');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag') });
+dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('drag'); handleFile(e.dataTransfer.files[0]) });
+$('sheetBtns').onclick = e => { const b = e.target.closest('button'); if(!b || !pendingWB) return; $('sheetPick').hidden = true; applySheet(pendingWB.Sheets[pendingWB.SheetNames[+b.dataset.i]], pendingName); pendingWB = null };
+$('reviewList').onclick = e => { const b = e.target.closest('.gbtn'); if(!b) return; const p = S.people.find(x => x.id === +b.dataset.id); p.g = p.g === 'm' ? 'f' : 'm'; save(); render() };
+$('trip').oninput = () => { S.trip = v('trip'); save(); render() };
+$('bus').oninput = () => { S.bus = v('bus'); save(); render() };
+$('tag').oninput = () => { S.tag = v('tag'); save(); render() };
+TEAM.forEach(k => $(k).oninput = () => { S.team[k] = v(k); save(); render() });
+$('vcfAll').onclick = () => downloadVcf(S.people, '');
+$('vcfM').onclick = () => downloadVcf(members('m'), 'رجال');
+$('vcfF').onclick = () => downloadVcf(members('f'), 'نساء');
+$('gTabs').onclick = e => { const b = e.target.closest('button'); if(!b) return; S.g = b.dataset.g; save(); fill(); render() };
+$('link').oninput = () => { S.links[S.g] = v('link'); save() };
+$('pasteBtn').onclick = async () => {
+  try{ const t = (await navigator.clipboard.readText()).trim(); const m = t.match(/https:\/\/chat\.whatsapp\.com\/\S+/i); $('link').value = m ? m[0] : t; S.links[S.g] = $('link').value; save(); toast(m ? 'تم لصق الرابط' : 'هذا ليس رابط قروب واتساب') }
+  catch(e){ $('link').focus(); toast('اضغط مطولًا داخل الخانة واختر «لصق»') }
+};
+$('nextBtn').onclick = () => { const p = members(S.g).find(x => !x.sent[S.g] && x.phone); if(p) sendTo(p) };
+$('sendList').onclick = e => { const b = e.target.closest('.send'); if(!b) return; const p = S.people.find(x => x.id === +b.dataset.id); if(p) sendTo(p) };
+$('resetSent').onclick = () => { members(S.g).forEach(p => p.sent[S.g] = false); save(); render(); toast('تمت إعادة الحالات') };
+$('inviteTxt').oninput = () => { const t = $('inviteTxt').value; S.invite[S.g] = t.trim() === inviteDefault(S.g).trim() ? '' : t; save() };
+$('resetInvite').onclick = () => { S.invite[S.g] = ''; $('inviteTxt').value = inviteDefault(S.g); save(); toast('تم إرجاع النص المقترح') };
+async function copy(t){
+  try{ await navigator.clipboard.writeText(t); return true }
+  catch(e){ const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); let ok = false; try{ ok = document.execCommand('copy') }catch(err){} ta.remove(); return ok }
 }
+$('copyGName').onclick = async () => toast(await copy(groupName(S.g)) ? 'تم نسخ اسم القروب' : 'لم يتم النسخ');
+$('copyWelcome').onclick = async () => { toast(await copy(welcome(S.g)) ? 'تم النسخ، الصقها في القروب' : 'لم يتم النسخ'); $('n4').textContent = '✓'; $('n4').classList.add('ok') };
+$('sendWelcome').onclick = () => { location.href = 'https://wa.me/?text=' + encodeURIComponent(welcome(S.g)) };
+$('newTrip').onclick = () => {
+  if(!confirm('مسح كشف الرحلة الحالية وحالات الإرسال؟ أسماء الطاقم تبقى محفوظة.')) return;
+  S.people = []; S.links = {m:'', f:''}; S.trip = ''; S.bus = ''; S.tag = ''; S.file = ''; S.invite = {m:'', f:''};
+  save(); fill(); render(); scrollTo({top:0, behavior:'smooth'});
+};
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+if(standalone || S.hideTip) $('homeTip').hidden = true;
+$('hideTip').onclick = () => { S.hideTip = true; save(); $('homeTip').hidden = true };
+document.addEventListener('visibilitychange', () => { if(!document.hidden) render() });
 
-function vcardEscape(s){
-  return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+load(); fill(); render();
 }
-
-function buildVCard(c){
-  const bus = gv('busName');
-  const company = effCompany(c);
-  const e = v => vcardEscape((v||'').trim());
-  const lines = [
-    'BEGIN:VCARD',
-    'VERSION:3.0',
-    // N: اسم العائلة ; الاسم الأول ; الاسم الأوسط ; اللقب ; لاحقة
-    `N:${e(c.last)};${e(c.first)};${e(c.middle)};${e(effPrefix(c))};`,
-    `FN:${vcardEscape(displayName(c))}`,
-  ];
-  if(company || bus) lines.push(`ORG:${vcardEscape(company)}${bus?';'+vcardEscape(bus):''}`);
-  const phone = normalizePhone(c.phone);
-  if(phone) lines.push(`TEL;type=CELL;type=VOICE;type=pref:${phone}`);
-  const note = effNote(c);
-  if(note) lines.push(`NOTE:${vcardEscape(note)}`);
-  lines.push('END:VCARD');
-  return lines.join('\r\n');
-}
-
-function toast(msg){
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  clearTimeout(toast._h);
-  toast._h = setTimeout(()=>t.classList.remove('show'), 2200);
-}
-
-function downloadSingle(c){
-  const vcf = buildVCard(c);
-  const uri = 'data:text/vcard;charset=utf-8,' + encodeURIComponent(vcf);
-  const a = document.createElement('a');
-  a.href = uri;
-  a.download = (displayName(c)||'contact').replace(/[\\/:*?"<>|]/g,'').slice(0,60) + '.vcf';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-}
-
-function exportAll(){
-  const chosen = contacts.filter(c=>c.include);
-  if(chosen.length===0){ toast('لا توجد جهات اتصال محددة'); return; }
-  const body = chosen.map(buildVCard).join('\r\n');
-  const blob = new Blob([body], {type:'text/vcard;charset=utf-8'});
-  const url = URL.createObjectURL(blob);
-  const bus = document.getElementById('busName').value.trim() || 'جهات_الاتصال';
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = bus.replace(/[\\/:*?"<>|]/g,'').slice(0,60) + '.vcf';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(()=>URL.revokeObjectURL(url), 4000);
-  toast(`تم تنزيل ${chosen.length} جهة اتصال`);
-}
-
-function loadWorkbookFromArrayBuffer(buf, label){
-  try{
-    const wb = XLSX.read(buf, {type:'array'});
-    const sheet = wb.Sheets[wb.SheetNames[0]];
-    const rows = XLSX.utils.sheet_to_json(sheet, {header:1, raw:false, defval:''});
-    contacts = parseRows(rows);
-    document.getElementById('fileNameLabel').textContent = label ? `تم تحميل: ${label} — ${contacts.length} جهة اتصال` : '';
-    render();
-    if(contacts.length===0) toast('لم يتم العثور على أرقام هواتف في الملف');
-  }catch(err){
-    toast('تعذّرت قراءة الملف — تأكد أنه Excel صالح');
-  }
-}
-
-function handleFile(file){
-  const reader = new FileReader();
-  reader.onload = e => loadWorkbookFromArrayBuffer(e.target.result, file.name);
-  reader.readAsArrayBuffer(file);
-}
-
-document.getElementById('fileInput').addEventListener('change', e=>{
-  if(e.target.files[0]) handleFile(e.target.files[0]);
-  e.target.value = '';
-});
-const dz = document.getElementById('dropZone');
-dz.addEventListener('click', ()=>document.getElementById('fileInput').click());
-dz.addEventListener('dragover', e=>{e.preventDefault(); dz.classList.add('drag');});
-dz.addEventListener('dragleave', ()=>dz.classList.remove('drag'));
-dz.addEventListener('drop', e=>{
-  e.preventDefault(); dz.classList.remove('drag');
-  if(e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
-});
-
-document.getElementById('exportAll').addEventListener('click', exportAll);
-document.querySelectorAll('.grpIn').forEach(el=>el.addEventListener('input', ()=>render()));
-document.getElementById('toggleAll').addEventListener('click', ()=>{
-  const anyIncluded = contacts.some(c=>c.include);
-  contacts.forEach(c=> c.include = !anyIncluded);
-  document.getElementById('toggleAll').textContent = anyIncluded ? 'تحديد الكل' : 'إلغاء تحديد الكل';
-  render();
-});
-
-function clearAll(){
-  contacts = [];
-  openId = null;
-  document.getElementById('fileNameLabel').textContent = '';
-  document.getElementById('fileInput').value = '';
-  document.getElementById('busName').value = '';
-  document.getElementById('groupPrefix').value = '';
-  document.getElementById('groupNote').value = '';
-  document.getElementById('toggleAll').textContent = 'إلغاء تحديد الكل';
-  render();
-}
-document.getElementById('clearAll').addEventListener('click', ()=>{
-  clearAll();
-  toast('تم مسح القائمة');
-});
-// always start empty — also when returning with the back button
-window.addEventListener('pageshow', clearAll);
-clearAll();
 </script>
 </body>
 </html>
